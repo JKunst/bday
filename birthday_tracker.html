@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── Design tokens ─────────────────────────────────────── */
+:root {
+  --plum:        #4A1060;
+  --plum-mid:    #6B2D8B;
+  --plum-light:  #9B59B6;
+  --lilac:       #C39BD3;
+  --lavender:    #EDE7F6;
+  --cream:       #FAF8FF;
+  --ink:         #1A0A24;
+  --muted:       #7B6B8A;
+  --surface:     #FFFFFF;
+  --border:      #E0D5EB;
+
+  --blue-card:   #EBF4FF;
+  --blue-acc:    #1565C0;
+  --pink-card:   #FDE8F2;
+  --pink-acc:    #AD1457;
+  --green-card:  #E8F5E9;
+  --green-acc:   #2E7D32;
+  --amber:       #FFF8E1;
+  --amber-acc:   #8C5F00;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --shadow: 0 2px 16px rgba(74,16,96,0.10);
+  --shadow-lg: 0 8px 40px rgba(74,16,96,0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── Login screen ──────────────────────────────────────── */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--plum) 0%, var(--plum-mid) 50%, #A855C9 100%);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+#login-screen::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  top: -150px; right: -150px;
+}
+#login-screen::after {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  bottom: -80px; left: -80px;
+}
+
+.login-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  z-index: 1;
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-logo .icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 10px;
+}
+.login-logo h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--plum);
+  letter-spacing: -0.5px;
+}
+.login-logo p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--plum);
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--cream);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-group input:focus {
+  border-color: var(--plum-light);
+  background: #fff;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  margin-top: 8px;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary:active { transform: scale(0.98); }
+
+.login-error {
+  color: #C0392B;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 12px;
+  min-height: 18px;
+}
+
+.login-hint {
+  margin-top: 20px;
+  padding: 12px;
+  background: var(--lavender);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  color: var(--plum);
+  text-align: center;
+}
+
+/* ─── App shell ─────────────────────────────────────────── */
+#app { display: none; flex-direction: column; min-height: 100vh; }
+
+/* Top bar */
+.topbar {
+  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
+  color: #fff;
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(74,16,96,0.25);
+}
+.topbar-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.topbar-sub {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: #fff;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* Search bar */
+.search-wrap {
+  padding: 12px 16px 4px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.search-wrap input {
+  width: 100%;
+  padding: 9px 14px 9px 36px;
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  background: var(--cream);
+  outline: none;
+  transition: border-color 0.2s;
+  color: var(--ink);
+}
+.search-wrap input:focus { border-color: var(--plum-light); }
+.search-container { position: relative; }
+.search-icon {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  box-shadow: 0 -4px 20px rgba(74,16,96,0.08);
+}
+.nav-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 12px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: color 0.2s;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  gap: 3px;
+}
+.nav-tab.active { color: var(--plum-mid); }
+.nav-tab .nav-icon { font-size: 22px; line-height: 1; }
+.nav-tab .nav-label { font-size: 11px; font-weight: 500; }
+
+/* Main content */
+.page-content {
+  flex: 1;
+  padding: 12px 16px 90px;
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ─── Birthday banner ────────────────────────────────────── */
+.birthday-banner {
+  background: var(--amber);
+  border: 1px solid #FFE082;
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.birthday-banner h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--amber-acc);
+  margin-bottom: 8px;
+}
+.birthday-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+}
+.birthday-row .bname { font-size: 13px; color: #4A3800; }
+.birthday-row .bdate { font-size: 13px; font-weight: 600; color: var(--amber-acc); }
+
+/* ─── Cards ──────────────────────────────────────────────── */
+.card-list { display: flex; flex-direction: column; gap: 10px; }
+
+.contact-card {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: box-shadow 0.2s;
+}
+.contact-card:hover { box-shadow: 0 4px 24px rgba(74,16,96,0.14); }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 14px;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.card-info { flex: 1; min-width: 0; }
+.card-name { font-size: 16px; font-weight: 600; }
+.card-bday { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.card-kids-count { font-size: 12px; font-weight: 500; margin-top: 2px; }
+
+.card-actions { display: flex; }
+.card-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  color: var(--muted);
+}
+.card-btn:hover { background: var(--lavender); }
+.card-btn.delete:hover { background: #FFEBEE; color: #C62828; }
+
+.expand-icon {
+  font-size: 18px;
+  color: var(--muted);
+  transition: transform 0.2s;
+  margin-right: 4px;
+}
+.expanded .expand-icon { transform: rotate(180deg); }
+
+.card-body {
+  display: none;
+  background: var(--lavender);
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.card-body.open { display: block; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--plum-light);
+  margin-bottom: 8px;
+}
+
+.child-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(74,16,96,0.08);
+}
+.child-row:last-child { border-bottom: none; }
+.child-left { display: flex; align-items: center; gap: 8px; }
+.child-left .ci { font-size: 14px; }
+.child-name { font-size: 14px; font-weight: 500; }
+.child-age { font-size: 13px; color: var(--muted); }
+
+.notes-text { font-size: 13px; color: var(--ink); font-style: italic; }
+
+/* ─── Pregnancy cards ────────────────────────────────────── */
+.preg-card {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.preg-card-header { padding: 14px; }
+.preg-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.preg-info { flex: 1; }
+.preg-name { font-size: 16px; font-weight: 700; }
+.preg-due { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.preg-week { font-size: 13px; font-weight: 600; margin-top: 2px; }
+.preg-actions { display: flex; }
+
+.countdown-chip {
+  margin-top: 10px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-block;
+  width: 100%;
+}
+
+.progress-bar-wrap {
+  margin-top: 10px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50px;
+  height: 6px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.5s ease;
+}
+
+.preg-notes { font-size: 13px; color: var(--muted); margin-top: 8px; font-style: italic; }
+
+/* ─── FAB ────────────────────────────────────────────────── */
+.fab {
+  position: fixed;
+  bottom: 76px; right: 20px;
+  width: 54px; height: 54px;
+  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(74,16,96,0.35);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 99;
+}
+.fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(74,16,96,0.45); }
+.fab:active { transform: scale(0.95); }
+
+/* ─── Modal / Dialog ─────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,10,36,0.55);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px 20px 32px;
+  animation: slideUp 0.22s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  margin: 0 auto 20px;
+}
+.modal-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--plum);
+  margin-bottom: 20px;
+}
+
+/* Form inside modal */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--plum);
+  margin-bottom: 5px;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--cream);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--plum-light);
+  background: #fff;
+}
+.field textarea { min-height: 72px; resize: vertical; }
+.field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* Segmented control */
+.seg-control {
+  display: flex;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--cream);
+}
+.seg-btn {
+  flex: 1;
+  padding: 9px 6px;
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  color: var(--muted);
+  font-weight: 500;
+}
+.seg-btn.active {
+  background: var(--plum);
+  color: #fff;
+}
+
+/* Gender chips */
+.gender-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 14px;
+  border-radius: 50px;
+  border: 1.5px solid var(--border);
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.chip.selected {
+  background: var(--plum);
+  color: #fff;
+  border-color: var(--plum);
+}
+
+/* Children section */
+.children-section { margin-top: 8px; }
+.children-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.children-header span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--plum);
+}
+.btn-add-child {
+  background: none;
+  border: 1.5px solid var(--plum-light);
+  color: var(--plum-mid);
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-add-child:hover { background: var(--lavender); }
+
+.child-entry {
+  background: var(--lavender);
+  border-radius: var(--r-sm);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.child-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.child-entry-header span { font-size: 13px; font-weight: 600; color: var(--plum); }
+.btn-remove-child {
+  background: none;
+  border: none;
+  color: #C62828;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.btn-cancel {
+  flex: 1;
+  padding: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+}
+.btn-save {
+  flex: 2;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-save:hover { opacity: 0.9; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ─── Empty state ────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+.empty-state .es-icon { font-size: 56px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.empty-state p { font-size: 14px; color: var(--muted); }
+
+/* ─── Account settings modal ─────────────────────────────── */
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-label { font-size: 14px; font-weight: 500; }
+.settings-val { font-size: 13px; color: var(--muted); }
+
+.btn-danger {
+  width: 100%;
+  padding: 12px;
+  background: #C62828;
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+/* ─── Confirm dialog ─────────────────────────────────────── */
+.confirm-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,10,36,0.6);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.confirm-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
+.confirm-box {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+.confirm-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.confirm-box p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button { flex: 1; padding: 11px; border-radius: var(--r-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+.confirm-cancel { background: var(--lavender); color: var(--plum); }
+.confirm-ok { background: #C62828; color: #fff; }
+
+/* ─── Utilities ──────────────────────────────────────────── */
+.hidden { display: none !important; }
+.error-msg { color: #C0392B; font-size: 12px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ LOGIN ═══════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">🎂</span>
+      <h1>Birthday Tracker</h1>
+      <p>Sign in to continue</p>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="login-user" autocomplete="username" placeholder="Enter username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" />
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-hint" id="login-hint"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════  APP  ═══════════════════════════════════ -->
+<div id="app">
+
+  <!-- Top bar -->
+  <div class="topbar" id="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">👨‍👩‍👧‍👦 Friends & Family</div>
+      <div class="topbar-sub" id="topbar-sub"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Search (contacts only) -->
+  <div class="search-wrap" id="search-wrap">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search contacts or kids…" oninput="renderContacts()">
+    </div>
+  </div>
+
+  <!-- Page content -->
+  <div class="page-content">
+    <div id="contacts-page"></div>
+    <div id="pregnancy-page" class="hidden"></div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="openAddModal()">＋</button>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" id="tab-contacts" onclick="switchTab('contacts')">
+      <span class="nav-icon">👨‍👩‍👧‍👦</span>
+      <span class="nav-label">Friends & Family</span>
+    </button>
+    <button class="nav-tab" id="tab-pregnancy" onclick="switchTab('pregnancy')">
+      <span class="nav-icon">🤰</span>
+      <span class="nav-label">Pregnancy</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ════════════════════════ CONTACT MODAL ════════════════════════ -->
+<div class="modal-overlay" id="contact-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="contact-modal-title">Add Contact</div>
+
+    <div class="field">
+      <label>Name *</label>
+      <input type="text" id="c-name" placeholder="Friend's full name">
+      <div class="error-msg hidden" id="c-name-err">Name is required</div>
+    </div>
+    <div class="field">
+      <label>Birthday</label>
+      <input type="date" id="c-birthday">
+    </div>
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="c-notes" placeholder="Hospital, phone number, special wishes…"></textarea>
+    </div>
+
+    <hr class="divider">
+
+    <div class="children-section">
+      <div class="children-header">
+        <span>Children</span>
+        <button class="btn-add-child" onclick="addChildEntry()">＋ Add child</button>
+      </div>
+      <div id="children-entries"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('contact-modal')">Cancel</button>
+      <button class="btn-save" onclick="saveContact()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ PREGNANCY MODAL ════════════════════════ -->
+<div class="modal-overlay" id="pregnancy-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="preg-modal-title">Add Pregnancy</div>
+
+    <div class="field">
+      <label>Friend's name *</label>
+      <input type="text" id="p-name" placeholder="e.g. Sophie">
+      <div class="error-msg hidden" id="p-name-err">Name is required</div>
+    </div>
+
+    <div class="field">
+      <label>How do you want to enter the date?</label>
+      <div class="seg-control">
+        <button class="seg-btn active" onclick="setPregMode('due')" id="seg-due">Due date</button>
+        <button class="seg-btn" onclick="setPregMode('weeks_to_go')" id="seg-wtg">Weeks to go</button>
+        <button class="seg-btn" onclick="setPregMode('weeks_pregnant')" id="seg-wp">Weeks pregnant</button>
+      </div>
+    </div>
+
+    <div class="field" id="p-due-field">
+      <label>Due date *</label>
+      <input type="date" id="p-due">
+    </div>
+    <div class="field hidden" id="p-wtg-field">
+      <label>Weeks until due date *</label>
+      <input type="number" id="p-wtg" min="0" max="45" placeholder="e.g. 12">
+      <div class="hint" id="p-wtg-hint"></div>
+    </div>
+    <div class="field hidden" id="p-wp-field">
+      <label>Weeks currently pregnant *</label>
+      <input type="number" id="p-wp" min="0" max="45" placeholder="e.g. 20">
+      <div class="hint" id="p-wp-hint"></div>
+    </div>
+    <div class="error-msg hidden" id="p-date-err">Please enter a valid date</div>
+
+    <div class="field">
+      <label>Baby gender</label>
+      <div class="gender-chips">
+        <button class="chip selected" onclick="selectGender('Unknown')" id="g-unknown">💚 Unknown</button>
+        <button class="chip" onclick="selectGender('Boy')" id="g-boy">💙 Boy</button>
+        <button class="chip" onclick="selectGender('Girl')" id="g-girl">💗 Girl</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="p-notes" placeholder="Hospital, midwife, special wishes…"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('pregnancy-modal')">Cancel</button>
+      <button class="btn-save" onclick="savePregnancy()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ SETTINGS MODAL ════════════════════════ -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚙️ Settings</div>
+
+    <div class="section-label">Account</div>
+    <div class="settings-row">
+      <span class="settings-label">Logged in as</span>
+      <span class="settings-val" id="settings-username"></span>
+    </div>
+
+    <hr class="divider">
+    <div class="section-label">Change Password</div>
+    <div class="field">
+      <label>Current password</label>
+      <input type="password" id="s-current-pass" placeholder="Current password">
+    </div>
+    <div class="field">
+      <label>New password</label>
+      <input type="password" id="s-new-pass" placeholder="New password (min 6 chars)">
+    </div>
+    <div class="field">
+      <label>Confirm new password</label>
+      <input type="password" id="s-confirm-pass" placeholder="Confirm new password">
+    </div>
+    <div class="error-msg hidden" id="s-pass-err"></div>
+    <button class="btn-save" style="width:100%;margin-top:4px" onclick="changePassword()">Update Password</button>
+
+    <hr class="divider">
+    <div class="section-label">Add User</div>
+    <div class="field">
+      <label>New username</label>
+      <input type="text" id="s-new-user" placeholder="New username">
+    </div>
+    <div class="field">
+      <label>Password for new user</label>
+      <input type="password" id="s-new-user-pass" placeholder="Password">
+    </div>
+    <div class="error-msg hidden" id="s-user-err"></div>
+    <button class="btn-save" style="width:100%;margin-top:4px" onclick="addUser()">Add User</button>
+
+    <hr class="divider">
+    <button class="btn-danger" onclick="doLogout()">🚪 Sign Out</button>
+
+    <div class="modal-footer" style="margin-top:16px">
+      <button class="btn-cancel" style="flex:1" onclick="closeModal('settings-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ CONFIRM DIALOG ════════════════════════ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-msg"></p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-ok" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════════════════
+
+// Credentials are stored hashed in localStorage.
+// Default: admin / tracker2024
+// IMPORTANT: change the password after first login via Settings.
+
+const AUTH_KEY = 'bt_users';
+const SESSION_KEY = 'bt_session';
+const DATA_KEY = 'bt_data';
+
+function hashSimple(str) {
+  // Simple but sufficient for a single-device local app.
+  // For a server-hosted version, use bcrypt server-side.
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (Math.imul(31, hash) + str.charCodeAt(i)) | 0;
+  }
+  return hash.toString(16);
+}
+
+function getUsers() {
+  const raw = localStorage.getItem(AUTH_KEY);
+  if (raw) return JSON.parse(raw);
+  // Seed default user
+  const defaults = { admin: hashSimple('tracker2024') };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(defaults));
+  return defaults;
+}
+
+function saveUsers(users) {
+  localStorage.setItem(AUTH_KEY, JSON.stringify(users));
+}
+
+function isLoggedIn() {
+  return !!sessionStorage.getItem(SESSION_KEY);
+}
+
+function currentUser() {
+  return sessionStorage.getItem(SESSION_KEY);
+}
+
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const users = getUsers();
+  if (users[user] && users[user] === hashSimple(pass)) {
+    sessionStorage.setItem(SESSION_KEY, user);
+    document.getElementById('login-error').textContent = '';
+    showApp();
+  } else {
+    document.getElementById('login-error').textContent = 'Incorrect username or password.';
+    document.getElementById('login-pass').value = '';
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  closeModal('settings-modal');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+function changePassword() {
+  const cur = document.getElementById('s-current-pass').value;
+  const nw  = document.getElementById('s-new-pass').value;
+  const con = document.getElementById('s-confirm-pass').value;
+  const err = document.getElementById('s-pass-err');
+  const users = getUsers();
+  const user = currentUser();
+
+  if (users[user] !== hashSimple(cur)) {
+    err.textContent = 'Current password is incorrect.'; err.classList.remove('hidden'); return;
+  }
+  if (nw.length < 6) {
+    err.textContent = 'New password must be at least 6 characters.'; err.classList.remove('hidden'); return;
+  }
+  if (nw !== con) {
+    err.textContent = 'Passwords do not match.'; err.classList.remove('hidden'); return;
+  }
+  users[user] = hashSimple(nw);
+  saveUsers(users);
+  err.classList.add('hidden');
+  document.getElementById('s-current-pass').value = '';
+  document.getElementById('s-new-pass').value = '';
+  document.getElementById('s-confirm-pass').value = '';
+  alert('✅ Password updated successfully.');
+}
+
+function addUser() {
+  const newUser = document.getElementById('s-new-user').value.trim();
+  const newPass = document.getElementById('s-new-user-pass').value;
+  const err = document.getElementById('s-user-err');
+  if (!newUser) { err.textContent = 'Username is required.'; err.classList.remove('hidden'); return; }
+  if (newPass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.classList.remove('hidden'); return; }
+  const users = getUsers();
+  if (users[newUser]) { err.textContent = 'Username already exists.'; err.classList.remove('hidden'); return; }
+  users[newUser] = hashSimple(newPass);
+  saveUsers(users);
+  err.classList.add('hidden');
+  document.getElementById('s-new-user').value = '';
+  document.getElementById('s-new-user-pass').value = '';
+  alert(`✅ User "${newUser}" added.`);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════════════════
+
+function getData() {
+  const raw = localStorage.getItem(DATA_KEY);
+  if (raw) return JSON.parse(raw);
+  return { contacts: [], pregnancies: [] };
+}
+
+function saveData(data) {
+  localStorage.setItem(DATA_KEY, JSON.stringify(data));
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  APP INIT / TABS
+// ══════════════════════════════════════════════════════════════════
+
+let currentTab = 'contacts';
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  app.style.flexDirection = 'column';
+  renderAll();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-contacts').classList.toggle('active', tab === 'contacts');
+  document.getElementById('tab-pregnancy').classList.toggle('active', tab === 'pregnancy');
+  document.getElementById('contacts-page').classList.toggle('hidden', tab !== 'contacts');
+  document.getElementById('pregnancy-page').classList.toggle('hidden', tab !== 'pregnancy');
+  document.getElementById('search-wrap').classList.toggle('hidden', tab !== 'contacts');
+
+  if (tab === 'contacts') {
+    document.getElementById('topbar-title').textContent = '👨‍👩‍👧‍👦 Friends & Family';
+    renderContacts();
+  } else {
+    document.getElementById('topbar-title').textContent = '🤰 Pregnancy Tracker';
+    renderPregnancies();
+  }
+}
+
+function renderAll() {
+  updateTopbarSub();
+  renderContacts();
+  renderPregnancies();
+}
+
+function updateTopbarSub() {
+  const d = getData();
+  if (currentTab === 'contacts') {
+    document.getElementById('topbar-sub').textContent =
+      `${d.contacts.length} contact${d.contacts.length !== 1 ? 's' : ''}`;
+  } else {
+    document.getElementById('topbar-sub').textContent =
+      `${d.pregnancies.length} tracked`;
+  }
+}
+
+function openSettings() {
+  document.getElementById('settings-username').textContent = currentUser();
+  document.getElementById('s-pass-err').classList.add('hidden');
+  document.getElementById('s-user-err').classList.add('hidden');
+  openModal('settings-modal');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CONTACTS
+// ══════════════════════════════════════════════════════════════════
+
+let editingContactId = null;
+
+function renderContacts() {
+  const data = getData();
+  const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const contacts = data.contacts.filter(c =>
+    !query ||
+    c.name.toLowerCase().includes(query) ||
+    (c.children || []).some(k => k.name.toLowerCase().includes(query))
+  ).sort((a,b) => a.name.localeCompare(b.name));
+
+  const container = document.getElementById('contacts-page');
+
+  // Upcoming birthdays
+  const upcomingBirthdays = getUpcomingBirthdays(data.contacts);
+
+  let html = '';
+
+  if (upcomingBirthdays.length > 0 && !query) {
+    html += `<div class="birthday-banner">
+      <h3>🎂 Upcoming Birthdays (next 30 days)</h3>`;
+    upcomingBirthdays.slice(0, 4).forEach(b => {
+      html += `<div class="birthday-row">
+        <span class="bname">${esc(b.name)}</span>
+        <span class="bdate">${b.dateLabel} · ${b.countdown}</span>
+      </div>`;
+    });
+    if (upcomingBirthdays.length > 4)
+      html += `<div style="font-size:12px;color:var(--amber-acc);margin-top:6px">+ ${upcomingBirthdays.length - 4} more</div>`;
+    html += `</div>`;
+  }
+
+  if (contacts.length === 0) {
+    html += `<div class="empty-state">
+      <div class="es-icon">${query ? '🔍' : '👨‍👩‍👧‍👦'}</div>
+      <h3>${query ? 'No results found' : 'No contacts yet'}</h3>
+      <p>${query ? 'Try a different search' : 'Tap + to add your first contact'}</p>
+    </div>`;
+  } else {
+    html += `<div class="card-list">`;
+    contacts.forEach(c => { html += buildContactCard(c); });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+  updateTopbarSub();
+}
+
+function buildContactCard(c) {
+  const avatarColors = ['#1565C0','#2E7D32','#6A1B9A','#AD1457','#00695C','#E65100'];
+  const color = avatarColors[Math.abs(hashStr(c.id)) % avatarColors.length];
+  const initial = c.name.charAt(0).toUpperCase();
+  const hasBody = (c.children && c.children.length > 0) || c.notes;
+
+  let bdayLine = '';
+  if (c.birthday) {
+    const age = ageStr(c.birthday);
+    bdayLine = `<div class="card-bday">🎂 ${fmtDate(c.birthday)}${age ? '  ·  ' + age : ''}</div>`;
+  }
+  let kidsLine = '';
+  if (c.children && c.children.length > 0) {
+    kidsLine = `<div class="card-kids-count" style="color:${color}">${c.children.length} kid${c.children.length!==1?'s':''}</div>`;
+  }
+
+  let bodyHtml = '';
+  if (hasBody) {
+    if (c.children && c.children.length > 0) {
+      bodyHtml += `<div class="section-label">Children</div>`;
+      c.children.slice().sort((a,b) => (a.birthday||'').localeCompare(b.birthday||'')).forEach(k => {
+        const kAge = k.birthday ? ageStr(k.birthday) : '';
+        const kDate = k.birthday ? fmtDate(k.birthday) : '';
+        bodyHtml += `<div class="child-row">
+          <div class="child-left">
+            <span class="ci">👶</span>
+            <span class="child-name">${esc(k.name)}</span>
+          </div>
+          <span class="child-age">${kDate ? kDate + (kAge ? '  ·  '+kAge : '') : 'Birthday unknown'}</span>
+        </div>`;
+      });
+    }
+    if (c.notes) {
+      if (c.children && c.children.length > 0) bodyHtml += `<hr class="divider" style="margin:10px 0">`;
+      bodyHtml += `<div class="section-label">Notes</div>
+        <div class="notes-text">📝 ${esc(c.notes)}</div>`;
+    }
+  }
+
+  const expandChevron = hasBody ? `<span class="expand-icon">⌄</span>` : '';
+  const bodyDiv = hasBody ? `<div class="card-body" id="cb-${c.id}">${bodyHtml}</div>` : '';
+  const clickable = hasBody ? `onclick="toggleCardBody('${c.id}')"` : '';
+
+  return `<div class="contact-card" id="card-${c.id}">
+    <div class="card-header" ${clickable}>
+      <div class="avatar" style="background:${color}">${initial}</div>
+      <div class="card-info">
+        <div class="card-name">${esc(c.name)}</div>
+        ${bdayLine}${kidsLine}
+      </div>
+      ${expandChevron}
+      <div class="card-actions">
+        <button class="card-btn" onclick="event.stopPropagation();editContact('${c.id}')" title="Edit">✏️</button>
+        <button class="card-btn delete" onclick="event.stopPropagation();confirmDelete('contact','${c.id}','${esc(c.name)}')" title="Delete">🗑️</button>
+      </div>
+    </div>
+    ${bodyDiv}
+  </div>`;
+}
+
+function toggleCardBody(id) {
+  const card = document.getElementById(`card-${id}`);
+  const body = document.getElementById(`cb-${id}`);
+  if (!body) return;
+  const open = body.classList.toggle('open');
+  card.classList.toggle('expanded', open);
+}
+
+function openAddModal() {
+  if (currentTab === 'contacts') {
+    editingContactId = null;
+    document.getElementById('contact-modal-title').textContent = 'Add Contact';
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-birthday').value = '';
+    document.getElementById('c-notes').value = '';
+    document.getElementById('children-entries').innerHTML = '';
+    document.getElementById('c-name-err').classList.add('hidden');
+    openModal('contact-modal');
+  } else {
+    openAddPregnancyModal(null);
+  }
+}
+
+function editContact(id) {
+  const data = getData();
+  const c = data.contacts.find(x => x.id === id);
+  if (!c) return;
+  editingContactId = id;
+  document.getElementById('contact-modal-title').textContent = 'Edit Contact';
+  document.getElementById('c-name').value = c.name;
+  document.getElementById('c-birthday').value = c.birthday || '';
+  document.getElementById('c-notes').value = c.notes || '';
+
+  const entriesEl = document.getElementById('children-entries');
+  entriesEl.innerHTML = '';
+  (c.children || []).forEach((k, i) => {
+    addChildEntry(k.name, k.birthday);
+  });
+  document.getElementById('c-name-err').classList.add('hidden');
+  openModal('contact-modal');
+}
+
+let childCount = 0;
+function addChildEntry(name = '', birthday = '') {
+  childCount++;
+  const id = childCount;
+  const div = document.createElement('div');
+  div.className = 'child-entry';
+  div.id = `child-entry-${id}`;
+  div.innerHTML = `
+    <div class="child-entry-header">
+      <span>Child ${document.querySelectorAll('.child-entry').length + 1}</span>
+      <button class="btn-remove-child" onclick="removeChildEntry(${id})">✕ Remove</button>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Name *</label>
+      <input type="text" id="ck-name-${id}" value="${esc(name)}" placeholder="Child's name">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Birthday</label>
+      <input type="date" id="ck-bday-${id}" value="${birthday}">
+    </div>`;
+  document.getElementById('children-entries').appendChild(div);
+}
+
+function removeChildEntry(id) {
+  document.getElementById(`child-entry-${id}`)?.remove();
+}
+
+function saveContact() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { document.getElementById('c-name-err').classList.remove('hidden'); return; }
+  document.getElementById('c-name-err').classList.add('hidden');
+
+  const birthday = document.getElementById('c-birthday').value;
+  const notes = document.getElementById('c-notes').value.trim();
+
+  const children = [];
+  document.querySelectorAll('.child-entry').forEach(entry => {
+    const idMatch = entry.id.match(/child-entry-(\d+)/);
+    if (!idMatch) return;
+    const cid = idMatch[1];
+    const cname = document.getElementById(`ck-name-${cid}`)?.value.trim();
+    const cbday = document.getElementById(`ck-bday-${cid}`)?.value || '';
+    if (cname) children.push({ name: cname, birthday: cbday });
+  });
+
+  const data = getData();
+  if (editingContactId) {
+    const idx = data.contacts.findIndex(c => c.id === editingContactId);
+    if (idx >= 0) data.contacts[idx] = { ...data.contacts[idx], name, birthday, notes, children };
+  } else {
+    data.contacts.push({ id: uid(), name, birthday, notes, children });
+  }
+  saveData(data);
+  closeModal('contact-modal');
+  renderContacts();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PREGNANCIES
+// ══════════════════════════════════════════════════════════════════
+
+let editingPregId = null;
+let selectedGender = 'Unknown';
+let pregMode = 'due';
+
+function setPregMode(mode) {
+  pregMode = mode;
+  ['due','weeks_to_go','weeks_pregnant'].forEach(m => {
+    const segMap = { due: 'seg-due', weeks_to_go: 'seg-wtg', weeks_pregnant: 'seg-wp' };
+    const fieldMap = { due: 'p-due-field', weeks_to_go: 'p-wtg-field', weeks_pregnant: 'p-wp-field' };
+    document.getElementById(segMap[m]).classList.toggle('active', m === mode);
+    document.getElementById(fieldMap[m]).classList.toggle('hidden', m !== mode);
+  });
+  document.getElementById('p-date-err').classList.add('hidden');
+}
+
+function selectGender(g) {
+  selectedGender = g;
+  ['Unknown','Boy','Girl'].forEach(opt => {
+    document.getElementById(`g-${opt.toLowerCase()}`).classList.toggle('selected', opt === g);
+  });
+}
+
+function openAddPregnancyModal(preg) {
+  editingPregId = preg ? preg.id : null;
+  document.getElementById('preg-modal-title').textContent = preg ? 'Edit Pregnancy' : 'Add Pregnancy';
+  document.getElementById('p-name').value = preg?.name || '';
+  document.getElementById('p-due').value = preg?.dueDate || '';
+  document.getElementById('p-wtg').value = '';
+  document.getElementById('p-wp').value = '';
+  document.getElementById('p-notes').value = preg?.notes || '';
+  document.getElementById('p-name-err').classList.add('hidden');
+  document.getElementById('p-date-err').classList.add('hidden');
+  document.getElementById('p-wtg-hint').textContent = '';
+  document.getElementById('p-wp-hint').textContent = '';
+  selectedGender = preg?.gender || 'Unknown';
+  selectGender(selectedGender);
+  setPregMode('due');
+  openModal('pregnancy-modal');
+}
+
+// Live hints for weeks inputs
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('p-wtg').addEventListener('input', function() {
+    const w = parseInt(this.value);
+    if (!isNaN(w) && w >= 0 && w <= 45) {
+      const d = addDays(today(), w * 7);
+      document.getElementById('p-wtg-hint').textContent = '≈ Due: ' + fmtDate(d);
+    } else {
+      document.getElementById('p-wtg-hint').textContent = '';
+    }
+  });
+  document.getElementById('p-wp').addEventListener('input', function() {
+    const w = parseInt(this.value);
+    if (!isNaN(w) && w >= 0 && w <= 40) {
+      const d = addDays(today(), (40 - w) * 7);
+      document.getElementById('p-wp-hint').textContent = '≈ Due: ' + fmtDate(d);
+    } else {
+      document.getElementById('p-wp-hint').textContent = '';
+    }
+  });
+
+  // Allow login on Enter key
+  document.getElementById('login-pass').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+  document.getElementById('login-user').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('login-pass').focus();
+  });
+});
+
+function calcDueDateFromModal() {
+  if (pregMode === 'due') {
+    const v = document.getElementById('p-due').value;
+    return v || null;
+  } else if (pregMode === 'weeks_to_go') {
+    const w = parseInt(document.getElementById('p-wtg').value);
+    if (isNaN(w) || w < 0 || w > 45) return null;
+    return addDays(today(), w * 7);
+  } else {
+    const w = parseInt(document.getElementById('p-wp').value);
+    if (isNaN(w) || w < 0 || w > 45) return null;
+    return addDays(today(), (40 - w) * 7);
+  }
+}
+
+function savePregnancy() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { document.getElementById('p-name-err').classList.remove('hidden'); return; }
+  document.getElementById('p-name-err').classList.add('hidden');
+
+  const dueDate = calcDueDateFromModal();
+  if (!dueDate) { document.getElementById('p-date-err').classList.remove('hidden'); return; }
+  document.getElementById('p-date-err').classList.add('hidden');
+
+  const notes = document.getElementById('p-notes').value.trim();
+  const data = getData();
+
+  if (editingPregId) {
+    const idx = data.pregnancies.findIndex(p => p.id === editingPregId);
+    if (idx >= 0) data.pregnancies[idx] = { ...data.pregnancies[idx], name, dueDate, gender: selectedGender, notes };
+  } else {
+    data.pregnancies.push({ id: uid(), name, dueDate, gender: selectedGender, notes });
+  }
+  saveData(data);
+  closeModal('pregnancy-modal');
+  renderPregnancies();
+}
+
+function renderPregnancies() {
+  const data = getData();
+  const container = document.getElementById('pregnancy-page');
+  updateTopbarSub();
+
+  if (data.pregnancies.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="es-icon">🤰</div>
+      <h3>No pregnancies tracked</h3>
+      <p>Tap + to add a pregnancy</p>
+    </div>`;
+    return;
+  }
+
+  const sorted = [...data.pregnancies].sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+  container.innerHTML = sorted.map(p => buildPregCard(p)).join('');
+}
+
+function buildPregCard(p) {
+  const todayStr = today();
+  const daysLeft = daysBetween(todayStr, p.dueDate);
+  const isOverdue = daysLeft < 0;
+  const isDueToday = daysLeft === 0;
+
+  const conceptionDate = addDays(p.dueDate, -280);
+  const weeksPreg = Math.max(0, Math.min(45, Math.floor(daysBetween(conceptionDate, todayStr) / 7)));
+  const pct = Math.min(100, Math.round((weeksPreg / 40) * 100));
+
+  const trimLabel = weeksPreg <= 12 ? '1st Trimester' : weeksPreg <= 26 ? '2nd Trimester' : '3rd Trimester';
+
+  const genderEmoji = p.gender === 'Boy' ? '💙' : p.gender === 'Girl' ? '💗' : '💚';
+  const cardBg = p.gender === 'Boy' ? 'var(--blue-card)' : p.gender === 'Girl' ? 'var(--pink-card)' : 'var(--green-card)';
+  const accColor = p.gender === 'Boy' ? 'var(--blue-acc)' : p.gender === 'Girl' ? 'var(--pink-acc)' : 'var(--green-acc)';
+
+  let chipText, chipBg;
+  if (isOverdue) {
+    chipText = `⚠️ ${Math.abs(daysLeft)} days overdue`;
+    chipBg = '#FFCDD2';
+  } else if (isDueToday) {
+    chipText = `🎉 Due today!`;
+    chipBg = '#C8E6C9';
+  } else if (daysLeft <= 7) {
+    chipText = `🔥 ${daysLeft} day${daysLeft!==1?'s':''} to go!`;
+    chipBg = '#FFE0B2';
+  } else {
+    chipText = `⏳ ${daysLeft} days remaining`;
+    chipBg = '#E8EAF6';
+  }
+
+  const notesHtml = p.notes ? `<div class="preg-notes">📝 ${esc(p.notes)}</div>` : '';
+
+  return `<div class="preg-card" style="background:${cardBg}">
+    <div class="preg-card-header">
+      <div class="preg-top">
+        <div class="preg-info">
+          <div class="preg-name">${esc(p.name)} ${genderEmoji}</div>
+          <div class="preg-due">Due: ${fmtDate(p.dueDate)}</div>
+          <div class="preg-week" style="color:${accColor}">Week ${weeksPreg} of 40  ·  ${trimLabel}</div>
+        </div>
+        <div class="preg-actions">
+          <button class="card-btn" onclick="openAddPregnancyModal(${JSON.stringify(p).replace(/"/g,'&quot;')})" title="Edit">✏️</button>
+          <button class="card-btn delete" onclick="confirmDelete('pregnancy','${p.id}','${esc(p.name)}')" title="Delete">🗑️</button>
+        </div>
+      </div>
+      <div class="countdown-chip" style="background:${chipBg}">${chipText}  ·  ${trimLabel}</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${pct}%;background:${accColor}"></div>
+      </div>
+      ${notesHtml}
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  DELETE / CONFIRM
+// ══════════════════════════════════════════════════════════════════
+
+let pendingDeleteType = null;
+let pendingDeleteId = null;
+
+function confirmDelete(type, id, name) {
+  pendingDeleteType = type;
+  pendingDeleteId = id;
+  document.getElementById('confirm-title').textContent = `Remove ${name}?`;
+  document.getElementById('confirm-msg').textContent =
+    type === 'contact'
+      ? `This will remove ${name} and all their children's records.`
+      : `This will remove ${name}'s pregnancy record.`;
+  document.getElementById('confirm-overlay').classList.add('open');
+  document.getElementById('confirm-ok-btn').onclick = executeDelete;
+}
+
+function executeDelete() {
+  const data = getData();
+  if (pendingDeleteType === 'contact') {
+    data.contacts = data.contacts.filter(c => c.id !== pendingDeleteId);
+    saveData(data);
+    closeConfirm();
+    renderContacts();
+  } else if (pendingDeleteType === 'pregnancy') {
+    data.pregnancies = data.pregnancies.filter(p => p.id !== pendingDeleteId);
+    saveData(data);
+    closeConfirm();
+    renderPregnancies();
+  }
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  pendingDeleteType = null;
+  pendingDeleteId = null;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════════════════════════════
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════════════
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function hashStr(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return h;
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function addDays(isoDate, days) {
+  const d = new Date(isoDate + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function daysBetween(from, to) {
+  const a = new Date(from + 'T00:00:00');
+  const b = new Date(to + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+
+function fmtDate(isoDate) {
+  if (!isoDate) return '';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[m-1]} ${d}, ${y}`;
+}
+
+function ageStr(isoDate) {
+  if (!isoDate) return '';
+  const today_ = new Date();
+  const dob = new Date(isoDate + 'T00:00:00');
+  const months = (today_.getFullYear() - dob.getFullYear()) * 12
+    + (today_.getMonth() - dob.getMonth())
+    + (today_.getDate() >= dob.getDate() ? 0 : -1);
+  if (months < 0) return '';
+  if (months < 1) return '< 1 mo';
+  if (months < 12) return `${months} mo`;
+  const years = Math.floor(months / 12);
+  return years === 1 ? '1 yr' : `${years} yrs`;
+}
+
+function getUpcomingBirthdays(contacts) {
+  const todayDate = new Date(today() + 'T00:00:00');
+  const results = [];
+  contacts.forEach(c => {
+    if (c.birthday) checkBirthday(c.name, c.birthday, todayDate, results);
+    (c.children || []).forEach(k => {
+      if (k.birthday) checkBirthday(k.name, k.birthday, todayDate, results);
+    });
+  });
+  return results.sort((a, b) => a.daysUntil - b.daysUntil);
+}
+
+function checkBirthday(name, isoDate, todayDate, results) {
+  const dob = new Date(isoDate + 'T00:00:00');
+  let next = new Date(todayDate.getFullYear(), dob.getMonth(), dob.getDate());
+  if (next < todayDate) next.setFullYear(next.getFullYear() + 1);
+  const diff = Math.round((next - todayDate) / 86400000);
+  if (diff <= 30) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dateLabel = `${months[next.getMonth()]} ${next.getDate()}`;
+    const countdown = diff === 0 ? 'Today! 🎉' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
+    results.push({ name, daysUntil: diff, dateLabel, countdown });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  BOOTSTRAP
+// ══════════════════════════════════════════════════════════════════
+
+window.addEventListener('load', () => {
+  // Show default password hint only if users haven't changed from default
+  const users = getUsers();
+  if (users['admin'] === hashSimple('tracker2024')) {
+    document.getElementById('login-hint').textContent =
+      'Default login — username: admin  ·  password: tracker2024';
+  }
+
+  if (isLoggedIn()) {
+    showApp();
+  }
+});
+</script>
+</body>
+</html>
