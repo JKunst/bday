@@ -2,1680 +2,858 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Birthday Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* ─── Design tokens ─────────────────────────────────────── */
 :root {
-  --plum:        #4A1060;
-  --plum-mid:    #6B2D8B;
-  --plum-light:  #9B59B6;
-  --lilac:       #C39BD3;
-  --lavender:    #EDE7F6;
-  --cream:       #FAF8FF;
-  --ink:         #1A0A24;
-  --muted:       #7B6B8A;
-  --surface:     #FFFFFF;
-  --border:      #E0D5EB;
+  --plum-900:#1E0A2E; --plum-800:#3A1155; --plum-700:#5B1F82;
+  --plum-600:#7B3FA8; --plum-400:#A96DD4; --plum-200:#D9B8F0;
+  --plum-100:#EFE0FA; --plum-50:#FAF5FF;
+  --cream:#FDF8F0; --white:#FFFFFF;
+  --ink:#1E0A2E; --muted:#7A6589; --border:#E2D4F0;
+  --success:#2D6A4F; --danger:#9B2226; --danger-bg:#FFEBEE;
+  --blue-c:#EBF4FF; --blue-a:#1565C0;
+  --pink-c:#FDE8F2; --pink-a:#AD1457;
+  --green-c:#E8F5E9; --green-a:#2E7D32;
+  --amber-c:#FFF8E1; --amber-a:#8C5F00;
+  --r-sm:10px; --r-md:16px; --r-lg:24px; --r-xl:32px;
+  --sh-sm:0 1px 8px rgba(91,31,130,.10);
+  --sh-md:0 4px 20px rgba(91,31,130,.15);
+  --sh-lg:0 12px 48px rgba(30,10,46,.22);
+  --fd:'Playfair Display',Georgia,serif;
+  --fb:'Outfit',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--fb);background:var(--cream);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
 
-  --blue-card:   #EBF4FF;
-  --blue-acc:    #1565C0;
-  --pink-card:   #FDE8F2;
-  --pink-acc:    #AD1457;
-  --green-card:  #E8F5E9;
-  --green-acc:   #2E7D32;
-  --amber:       #FFF8E1;
-  --amber-acc:   #8C5F00;
+/* PIN SCREEN */
+#pin-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--plum-900);position:relative;overflow:hidden;padding:24px}
+#pin-screen::before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(123,63,168,.35) 0%,transparent 70%);top:-100px;left:-100px;pointer-events:none}
+#pin-screen::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(169,109,212,.2) 0%,transparent 70%);bottom:-60px;right:-60px;pointer-events:none}
+.pin-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:320px;animation:fsu .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes fsu{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.pin-logo{font-size:52px;margin-bottom:14px;filter:drop-shadow(0 4px 16px rgba(169,109,212,.5))}
+.pin-app-name{font-family:var(--fd);font-size:28px;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.pin-sub{font-size:14px;color:var(--plum-200);margin-bottom:36px;font-weight:300}
+.pin-dots{display:flex;gap:16px;margin-bottom:32px}
+.pd{width:14px;height:14px;border-radius:50%;border:2px solid var(--plum-400);background:transparent;transition:background .15s,transform .15s,border-color .15s}
+.pd.filled{background:var(--plum-400);border-color:var(--plum-400);transform:scale(1.15)}
+.pd.error{border-color:#FF6B6B;background:#FF6B6B;animation:shk .4s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin-bottom:16px}
+.pin-btn{width:72px;height:72px;border-radius:50%;border:1.5px solid rgba(169,109,212,.35);background:rgba(255,255,255,.06);color:#fff;font-family:var(--fb);font-size:22px;font-weight:500;cursor:pointer;transition:background .12s,transform .1s,border-color .12s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.pin-btn:active{background:rgba(169,109,212,.3);transform:scale(.93);border-color:var(--plum-400)}
+.pin-btn.empty{visibility:hidden}
+.pin-err{height:20px;font-size:13px;color:#FF9A9A;text-align:center;margin-top:4px}
+.pin-hint{font-size:12px;color:var(--plum-200);text-align:center;margin-top:14px;line-height:1.5;max-width:260px}
 
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
-  --shadow: 0 2px 16px rgba(74,16,96,0.10);
-  --shadow-lg: 0 8px 40px rgba(74,16,96,0.18);
-}
+/* APP SHELL */
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:var(--plum-800);color:#fff;padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;box-shadow:0 2px 20px rgba(30,10,46,.3)}
+.tb-title{font-family:var(--fd);font-size:21px;font-weight:700;letter-spacing:-.2px}
+.tb-sub{font-size:12px;color:var(--plum-200);margin-top:2px;font-weight:300}
+.icon-btn{background:rgba(255,255,255,.1);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+.search-wrap{background:var(--white);padding:10px 16px 8px;border-bottom:1px solid var(--border)}
+.search-inner{position:relative}
+.search-inner input{width:100%;padding:9px 16px 9px 38px;border:1.5px solid var(--border);border-radius:50px;font-family:var(--fb);font-size:14px;background:var(--plum-50);color:var(--ink);outline:none;transition:border-color .2s}
+.search-inner input:focus{border-color:var(--plum-400)}
+.s-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);display:flex;z-index:90;box-shadow:0 -2px 16px rgba(91,31,130,.08)}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 12px;cursor:pointer;border:none;background:none;font-family:var(--fb);color:var(--muted);gap:3px;transition:color .15s}
+.nav-tab.active{color:var(--plum-700)}
+.n-icon{font-size:22px;line-height:1}
+.n-label{font-size:11px;font-weight:500}
+.page{flex:1;padding:14px 16px 90px;max-width:640px;margin:0 auto;width:100%}
+.fab{position:fixed;bottom:76px;right:20px;width:56px;height:56px;background:linear-gradient(145deg,var(--plum-600),var(--plum-800));color:#fff;border:none;border-radius:50%;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(91,31,130,.4);display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;z-index:89}
+.fab:hover{transform:scale(1.07);box-shadow:0 6px 28px rgba(91,31,130,.5)}
+.fab:active{transform:scale(.94)}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* BIRTHDAY BANNER */
+.bday-banner{background:var(--amber-c);border:1px solid #FFE082;border-radius:var(--r-md);padding:14px 16px;margin-bottom:14px}
+.bday-banner-title{font-size:13px;font-weight:700;color:var(--amber-a);margin-bottom:8px}
+.bday-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.bday-name{font-size:13px;color:#4A3800}
+.bday-when{font-size:13px;font-weight:600;color:var(--amber-a)}
 
-body {
-  font-family: 'DM Sans', sans-serif;
-  background: var(--cream);
-  color: var(--ink);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+/* CONTACT CARDS */
+.card-list{display:flex;flex-direction:column;gap:10px}
+.contact-card{background:var(--white);border-radius:var(--r-md);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;transition:box-shadow .2s}
+.contact-card:hover{box-shadow:var(--sh-md)}
+.card-head{display:flex;align-items:center;padding:13px 12px;gap:12px;cursor:pointer}
+.avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;flex-shrink:0;font-family:var(--fd)}
+.card-meta{flex:1;min-width:0}
+.card-name{font-size:15px;font-weight:600}
+.card-bday{font-size:12.5px;color:var(--muted);margin-top:2px}
+.card-kids{font-size:12px;font-weight:500;margin-top:2px}
+.card-btns{display:flex}
+.crd-btn{width:32px;height:32px;border-radius:50%;border:none;background:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .15s;color:var(--muted)}
+.crd-btn:hover{background:var(--plum-100)}
+.crd-btn.del:hover{background:var(--danger-bg);color:var(--danger)}
+.chevron{font-size:16px;color:var(--muted);transition:transform .2s;margin-right:2px;display:inline-block}
+.contact-card.open .chevron{transform:rotate(180deg)}
+.card-body{display:none;background:var(--plum-50);border-top:1px solid var(--border);padding:12px 16px}
+.card-body.open{display:block}
+.sec-lbl{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--plum-600);margin-bottom:7px}
+.child-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(91,31,130,.07)}
+.child-row:last-child{border-bottom:none}
+.child-l{display:flex;align-items:center;gap:7px}
+.child-n{font-size:14px;font-weight:500}
+.child-a{font-size:12.5px;color:var(--muted)}
+.notes-p{font-size:13px;color:var(--ink);line-height:1.5}
 
-/* ─── Login screen ──────────────────────────────────────── */
-#login-screen {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--plum) 0%, var(--plum-mid) 50%, #A855C9 100%);
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-}
+/* PREGNANCY CARDS */
+.preg-card{border-radius:var(--r-md);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;margin-bottom:10px}
+.preg-body{padding:14px}
+.preg-row1{display:flex;align-items:flex-start;gap:12px}
+.preg-info{flex:1}
+.preg-name{font-size:16px;font-weight:700;font-family:var(--fd)}
+.preg-due{font-size:12.5px;color:var(--muted);margin-top:3px}
+.preg-week{font-size:13px;font-weight:600;margin-top:3px}
+.preg-btns{display:flex}
+.chip-row{margin-top:10px;padding:7px 12px;border-radius:8px;font-size:13.5px;font-weight:600;display:block}
+.prog-track{margin-top:9px;height:5px;background:rgba(255,255,255,.55);border-radius:50px;overflow:hidden}
+.prog-fill{height:100%;border-radius:50px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.preg-note{font-size:12.5px;color:var(--muted);margin-top:7px;font-style:italic}
 
-#login-screen::before {
-  content: '';
-  position: absolute;
-  width: 500px; height: 500px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.04);
-  top: -150px; right: -150px;
-}
-#login-screen::after {
-  content: '';
-  position: absolute;
-  width: 300px; height: 300px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.04);
-  bottom: -80px; left: -80px;
-}
+/* OVERLAYS / SHEETS */
+.overlay{display:none;position:fixed;inset:0;background:rgba(30,10,46,.6);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex;animation:bgIn .18s ease}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--white);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:0 20px 32px;animation:shUp .25s cubic-bezier(.34,1.3,.64,1)}
+@keyframes shUp{from{transform:translateY(48px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sh-handle{width:36px;height:4px;border-radius:4px;background:var(--border);margin:14px auto 20px}
+.sh-title{font-family:var(--fd);font-size:22px;color:var(--plum-800);margin-bottom:20px}
+.fld{margin-bottom:16px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--plum-700);margin-bottom:5px;letter-spacing:.2px}
+.fld input,.fld textarea,.fld select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:var(--fb);font-size:14px;color:var(--ink);background:var(--plum-50);outline:none;transition:border-color .2s}
+.fld input:focus,.fld textarea:focus{border-color:var(--plum-400);background:#fff}
+.fld textarea{min-height:70px;resize:vertical}
+.fld .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.err-msg{font-size:12px;color:var(--danger);margin-top:4px;display:none}
+.err-msg.show{display:block}
+.seg{display:flex;border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.seg-btn{flex:1;padding:9px 4px;border:none;background:var(--plum-50);font-family:var(--fb);font-size:12.5px;cursor:pointer;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
+.seg-btn.on{background:var(--plum-800);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 15px;border-radius:50px;border:1.5px solid var(--border);background:var(--plum-50);font-family:var(--fb);font-size:13px;cursor:pointer;font-weight:500;transition:all .15s}
+.chip.on{background:var(--plum-700);color:#fff;border-color:var(--plum-700)}
+.kids-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.kids-hdr span{font-size:14px;font-weight:600;color:var(--plum-800)}
+.btn-add-kid{background:none;border:1.5px solid var(--plum-400);color:var(--plum-600);padding:5px 13px;border-radius:50px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-add-kid:hover{background:var(--plum-100)}
+.kid-entry{background:var(--plum-50);border-radius:var(--r-sm);padding:12px;margin-bottom:10px;border:1px solid var(--plum-100)}
+.kid-entry-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.kid-entry-hdr span{font-size:13px;font-weight:600;color:var(--plum-700)}
+.btn-rm-kid{background:none;border:none;color:var(--danger);font-size:13px;cursor:pointer;font-family:var(--fb);font-weight:500}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.sh-footer{display:flex;gap:10px;margin-top:20px}
+.btn-cancel{flex:1;padding:12px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:none;font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;color:var(--muted)}
+.btn-save{flex:2;padding:12px;background:linear-gradient(135deg,var(--plum-700),var(--plum-800));color:#fff;border:none;border-radius:var(--r-sm);font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-save:hover{opacity:.88}
 
-.login-card {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 48px 40px;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: var(--shadow-lg);
-  position: relative;
-  z-index: 1;
-}
+/* SETTINGS */
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-lbl{font-size:14px;font-weight:500}
+.settings-val{font-size:13px;color:var(--muted)}
+.btn-danger{width:100%;padding:12px;background:var(--danger);color:#fff;border:none;border-radius:var(--r-sm);font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+.pin-preview-dots{display:flex;gap:8px}
+.ppd{width:10px;height:10px;border-radius:50%;background:var(--plum-400)}
+.np-dots{display:flex;gap:12px;margin-bottom:12px}
+.np-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--plum-400);background:transparent;transition:background .12s}
+.np-dot.filled{background:var(--plum-600);border-color:var(--plum-600)}
+.new-pin-pad{display:grid;grid-template-columns:repeat(3,56px);gap:10px;margin:14px 0 10px}
+.np-btn{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--border);background:var(--plum-50);font-family:var(--fb);font-size:18px;font-weight:500;cursor:pointer;color:var(--ink);transition:background .12s,transform .1s;display:flex;align-items:center;justify-content:center}
+.np-btn:active{background:var(--plum-100);transform:scale(.92)}
+.np-btn.empty{visibility:hidden}
+.np-status{font-size:13px;display:none;margin-top:4px}
 
-.login-logo {
-  text-align: center;
-  margin-bottom: 32px;
-}
-.login-logo .icon {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 10px;
-}
-.login-logo h1 {
-  font-family: 'Fraunces', serif;
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--plum);
-  letter-spacing: -0.5px;
-}
-.login-logo p {
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 4px;
-}
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(30,10,46,.65);z-index:300;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.open{display:flex;animation:bgIn .15s ease}
+.confirm-box{background:var(--white);border-radius:var(--r-md);padding:24px;max-width:330px;width:100%;box-shadow:var(--sh-lg)}
+.confirm-box h3{font-size:17px;font-weight:700;margin-bottom:8px;font-family:var(--fd)}
+.confirm-box p{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.5}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btns button{flex:1;padding:11px;border-radius:var(--r-sm);font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none}
+.cnf-cancel{background:var(--plum-100);color:var(--plum-800)}
+.cnf-ok{background:var(--danger);color:#fff}
 
-.form-group {
-  margin-bottom: 18px;
-}
-.form-group label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--plum);
-  margin-bottom: 6px;
-  letter-spacing: 0.3px;
-}
-.form-group input {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-sm);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  color: var(--ink);
-  background: var(--cream);
-  transition: border-color 0.2s;
-  outline: none;
-}
-.form-group input:focus {
-  border-color: var(--plum-light);
-  background: #fff;
-}
+/* EMPTY */
+.empty{text-align:center;padding:64px 20px}
+.empty .e-ico{font-size:54px;margin-bottom:16px}
+.empty h3{font-size:18px;font-weight:700;font-family:var(--fd);margin-bottom:6px}
+.empty p{font-size:14px;color:var(--muted)}
 
-.btn-primary {
-  width: 100%;
-  padding: 13px;
-  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
-  color: #fff;
-  border: none;
-  border-radius: var(--r-sm);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
-  margin-top: 8px;
-}
-.btn-primary:hover { opacity: 0.9; }
-.btn-primary:active { transform: scale(0.98); }
-
-.login-error {
-  color: #C0392B;
-  font-size: 13px;
-  text-align: center;
-  margin-top: 12px;
-  min-height: 18px;
-}
-
-.login-hint {
-  margin-top: 20px;
-  padding: 12px;
-  background: var(--lavender);
-  border-radius: var(--r-sm);
-  font-size: 12px;
-  color: var(--plum);
-  text-align: center;
-}
-
-/* ─── App shell ─────────────────────────────────────────── */
-#app { display: none; flex-direction: column; min-height: 100vh; }
-
-/* Top bar */
-.topbar {
-  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
-  color: #fff;
-  padding: 16px 20px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 2px 12px rgba(74,16,96,0.25);
-}
-.topbar-title {
-  font-family: 'Fraunces', serif;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-}
-.topbar-sub {
-  font-size: 12px;
-  opacity: 0.75;
-  margin-top: 1px;
-}
-.topbar-actions { display: flex; gap: 8px; align-items: center; }
-.icon-btn {
-  background: rgba(255,255,255,0.15);
-  border: none;
-  color: #fff;
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 16px;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s;
-}
-.icon-btn:hover { background: rgba(255,255,255,0.25); }
-
-/* Search bar */
-.search-wrap {
-  padding: 12px 16px 4px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.search-wrap input {
-  width: 100%;
-  padding: 9px 14px 9px 36px;
-  border: 1.5px solid var(--border);
-  border-radius: 50px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 14px;
-  background: var(--cream);
-  outline: none;
-  transition: border-color 0.2s;
-  color: var(--ink);
-}
-.search-wrap input:focus { border-color: var(--plum-light); }
-.search-container { position: relative; }
-.search-icon {
-  position: absolute;
-  left: 12px; top: 50%;
-  transform: translateY(-50%);
-  font-size: 14px;
-  pointer-events: none;
-}
-
-/* Bottom nav */
-.bottom-nav {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  display: flex;
-  z-index: 100;
-  box-shadow: 0 -4px 20px rgba(74,16,96,0.08);
-}
-.nav-tab {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 4px 12px;
-  cursor: pointer;
-  border: none;
-  background: none;
-  transition: color 0.2s;
-  color: var(--muted);
-  font-family: 'DM Sans', sans-serif;
-  gap: 3px;
-}
-.nav-tab.active { color: var(--plum-mid); }
-.nav-tab .nav-icon { font-size: 22px; line-height: 1; }
-.nav-tab .nav-label { font-size: 11px; font-weight: 500; }
-
-/* Main content */
-.page-content {
-  flex: 1;
-  padding: 12px 16px 90px;
-  max-width: 640px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-/* ─── Birthday banner ────────────────────────────────────── */
-.birthday-banner {
-  background: var(--amber);
-  border: 1px solid #FFE082;
-  border-radius: var(--r-md);
-  padding: 14px 16px;
-  margin-bottom: 14px;
-}
-.birthday-banner h3 {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--amber-acc);
-  margin-bottom: 8px;
-}
-.birthday-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 3px 0;
-}
-.birthday-row .bname { font-size: 13px; color: #4A3800; }
-.birthday-row .bdate { font-size: 13px; font-weight: 600; color: var(--amber-acc); }
-
-/* ─── Cards ──────────────────────────────────────────────── */
-.card-list { display: flex; flex-direction: column; gap: 10px; }
-
-.contact-card {
-  background: var(--surface);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  transition: box-shadow 0.2s;
-}
-.contact-card:hover { box-shadow: 0 4px 24px rgba(74,16,96,0.14); }
-
-.card-header {
-  display: flex;
-  align-items: center;
-  padding: 14px;
-  gap: 12px;
-  cursor: pointer;
-}
-
-.avatar {
-  width: 46px; height: 46px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.card-info { flex: 1; min-width: 0; }
-.card-name { font-size: 16px; font-weight: 600; }
-.card-bday { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.card-kids-count { font-size: 12px; font-weight: 500; margin-top: 2px; }
-
-.card-actions { display: flex; }
-.card-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.15s;
-  color: var(--muted);
-}
-.card-btn:hover { background: var(--lavender); }
-.card-btn.delete:hover { background: #FFEBEE; color: #C62828; }
-
-.expand-icon {
-  font-size: 18px;
-  color: var(--muted);
-  transition: transform 0.2s;
-  margin-right: 4px;
-}
-.expanded .expand-icon { transform: rotate(180deg); }
-
-.card-body {
-  display: none;
-  background: var(--lavender);
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-}
-.card-body.open { display: block; }
-
-.section-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--plum-light);
-  margin-bottom: 8px;
-}
-
-.child-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 0;
-  border-bottom: 1px solid rgba(74,16,96,0.08);
-}
-.child-row:last-child { border-bottom: none; }
-.child-left { display: flex; align-items: center; gap: 8px; }
-.child-left .ci { font-size: 14px; }
-.child-name { font-size: 14px; font-weight: 500; }
-.child-age { font-size: 13px; color: var(--muted); }
-
-.notes-text { font-size: 13px; color: var(--ink); font-style: italic; }
-
-/* ─── Pregnancy cards ────────────────────────────────────── */
-.preg-card {
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  margin-bottom: 10px;
-}
-.preg-card-header { padding: 14px; }
-.preg-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.preg-info { flex: 1; }
-.preg-name { font-size: 16px; font-weight: 700; }
-.preg-due { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.preg-week { font-size: 13px; font-weight: 600; margin-top: 2px; }
-.preg-actions { display: flex; }
-
-.countdown-chip {
-  margin-top: 10px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  display: inline-block;
-  width: 100%;
-}
-
-.progress-bar-wrap {
-  margin-top: 10px;
-  background: rgba(255,255,255,0.5);
-  border-radius: 50px;
-  height: 6px;
-  overflow: hidden;
-}
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 50px;
-  transition: width 0.5s ease;
-}
-
-.preg-notes { font-size: 13px; color: var(--muted); margin-top: 8px; font-style: italic; }
-
-/* ─── FAB ────────────────────────────────────────────────── */
-.fab {
-  position: fixed;
-  bottom: 76px; right: 20px;
-  width: 54px; height: 54px;
-  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  font-size: 24px;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba(74,16,96,0.35);
-  display: flex; align-items: center; justify-content: center;
-  transition: transform 0.2s, box-shadow 0.2s;
-  z-index: 99;
-}
-.fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(74,16,96,0.45); }
-.fab:active { transform: scale(0.95); }
-
-/* ─── Modal / Dialog ─────────────────────────────────────── */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(26,10,36,0.55);
-  z-index: 200;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0;
-}
-.modal-overlay.open {
-  display: flex;
-  animation: fadeIn 0.15s ease;
-}
-@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
-
-.modal {
-  background: var(--surface);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  width: 100%;
-  max-width: 640px;
-  max-height: 92vh;
-  overflow-y: auto;
-  padding: 24px 20px 32px;
-  animation: slideUp 0.22s cubic-bezier(0.34,1.56,0.64,1);
-}
-@keyframes slideUp { from { transform: translateY(40px); opacity:0 } to { transform: translateY(0); opacity:1 } }
-
-.modal-handle {
-  width: 36px; height: 4px;
-  background: var(--border);
-  border-radius: 4px;
-  margin: 0 auto 20px;
-}
-.modal-title {
-  font-family: 'Fraunces', serif;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--plum);
-  margin-bottom: 20px;
-}
-
-/* Form inside modal */
-.field { margin-bottom: 16px; }
-.field label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--plum);
-  margin-bottom: 5px;
-}
-.field input, .field textarea, .field select {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-sm);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 14px;
-  color: var(--ink);
-  background: var(--cream);
-  outline: none;
-  transition: border-color 0.2s;
-}
-.field input:focus, .field textarea:focus, .field select:focus {
-  border-color: var(--plum-light);
-  background: #fff;
-}
-.field textarea { min-height: 72px; resize: vertical; }
-.field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-/* Segmented control */
-.seg-control {
-  display: flex;
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-sm);
-  overflow: hidden;
-  background: var(--cream);
-}
-.seg-btn {
-  flex: 1;
-  padding: 9px 6px;
-  border: none;
-  background: transparent;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  color: var(--muted);
-  font-weight: 500;
-}
-.seg-btn.active {
-  background: var(--plum);
-  color: #fff;
-}
-
-/* Gender chips */
-.gender-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip {
-  padding: 6px 14px;
-  border-radius: 50px;
-  border: 1.5px solid var(--border);
-  background: var(--cream);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.15s;
-  font-weight: 500;
-}
-.chip.selected {
-  background: var(--plum);
-  color: #fff;
-  border-color: var(--plum);
-}
-
-/* Children section */
-.children-section { margin-top: 8px; }
-.children-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.children-header span {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--plum);
-}
-.btn-add-child {
-  background: none;
-  border: 1.5px solid var(--plum-light);
-  color: var(--plum-mid);
-  padding: 5px 12px;
-  border-radius: 50px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.btn-add-child:hover { background: var(--lavender); }
-
-.child-entry {
-  background: var(--lavender);
-  border-radius: var(--r-sm);
-  padding: 12px;
-  margin-bottom: 10px;
-}
-.child-entry-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.child-entry-header span { font-size: 13px; font-weight: 600; color: var(--plum); }
-.btn-remove-child {
-  background: none;
-  border: none;
-  color: #C62828;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-
-.modal-footer {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-.btn-cancel {
-  flex: 1;
-  padding: 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-sm);
-  background: none;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--muted);
-}
-.btn-save {
-  flex: 2;
-  padding: 12px;
-  background: linear-gradient(135deg, var(--plum), var(--plum-mid));
-  color: #fff;
-  border: none;
-  border-radius: var(--r-sm);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-.btn-save:hover { opacity: 0.9; }
-
-.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
-
-/* ─── Empty state ────────────────────────────────────────── */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-}
-.empty-state .es-icon { font-size: 56px; margin-bottom: 16px; }
-.empty-state h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
-.empty-state p { font-size: 14px; color: var(--muted); }
-
-/* ─── Account settings modal ─────────────────────────────── */
-.settings-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-}
-.settings-row:last-child { border-bottom: none; }
-.settings-label { font-size: 14px; font-weight: 500; }
-.settings-val { font-size: 13px; color: var(--muted); }
-
-.btn-danger {
-  width: 100%;
-  padding: 12px;
-  background: #C62828;
-  color: #fff;
-  border: none;
-  border-radius: var(--r-sm);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 16px;
-}
-
-/* ─── Confirm dialog ─────────────────────────────────────── */
-.confirm-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(26,10,36,0.6);
-  z-index: 300;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.confirm-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
-.confirm-box {
-  background: var(--surface);
-  border-radius: var(--r-md);
-  padding: 24px;
-  max-width: 340px;
-  width: 100%;
-  box-shadow: var(--shadow-lg);
-}
-.confirm-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-.confirm-box p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
-.confirm-btns { display: flex; gap: 10px; }
-.confirm-btns button { flex: 1; padding: 11px; border-radius: var(--r-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
-.confirm-cancel { background: var(--lavender); color: var(--plum); }
-.confirm-ok { background: #C62828; color: #fff; }
-
-/* ─── Utilities ──────────────────────────────────────────── */
-.hidden { display: none !important; }
-.error-msg { color: #C0392B; font-size: 12px; margin-top: 4px; }
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 
-<!-- ═══════════════════════════════════ LOGIN ═══════════════════════════════════ -->
-<div id="login-screen">
-  <div class="login-card">
-    <div class="login-logo">
-      <span class="icon">🎂</span>
-      <h1>Birthday Tracker</h1>
-      <p>Sign in to continue</p>
+<!-- ══════════ PIN SCREEN ══════════ -->
+<div id="pin-screen">
+  <div class="pin-inner">
+    <div class="pin-logo">🎂</div>
+    <div class="pin-app-name">Birthday Tracker</div>
+    <div class="pin-sub" id="pin-sub">Enter your PIN</div>
+    <div class="pin-dots">
+      <div class="pd" id="pd0"></div>
+      <div class="pd" id="pd1"></div>
+      <div class="pd" id="pd2"></div>
+      <div class="pd" id="pd3"></div>
     </div>
-    <div class="form-group">
-      <label>Username</label>
-      <input type="text" id="login-user" autocomplete="username" placeholder="Enter username" />
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn empty"></button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn" onclick="pinDel()">⌫</button>
     </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" />
-    </div>
-    <button class="btn-primary" onclick="doLogin()">Sign In</button>
-    <div class="login-error" id="login-error"></div>
-    <div class="login-hint" id="login-hint"></div>
+    <div class="pin-err" id="pin-err"></div>
+    <div class="pin-hint" id="pin-hint"></div>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════  APP  ═══════════════════════════════════ -->
+<!-- ══════════  APP  ══════════ -->
 <div id="app">
-
-  <!-- Top bar -->
-  <div class="topbar" id="topbar">
+  <div class="topbar">
     <div>
-      <div class="topbar-title" id="topbar-title">👨‍👩‍👧‍👦 Friends & Family</div>
-      <div class="topbar-sub" id="topbar-sub"></div>
+      <div class="tb-title" id="tb-title">👨‍👩‍👧‍👦 Friends &amp; Family</div>
+      <div class="tb-sub" id="tb-sub"></div>
     </div>
-    <div class="topbar-actions">
-      <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
-    </div>
+    <button class="icon-btn" onclick="openSettings()">⚙️</button>
   </div>
 
-  <!-- Search (contacts only) -->
-  <div class="search-wrap" id="search-wrap">
-    <div class="search-container">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="search-input" placeholder="Search contacts or kids…" oninput="renderContacts()">
+  <div id="search-wrap" class="search-wrap">
+    <div class="search-inner">
+      <span class="s-ico">🔍</span>
+      <input type="text" id="search" placeholder="Search contacts or kids…" oninput="renderContacts()">
     </div>
   </div>
 
-  <!-- Page content -->
-  <div class="page-content">
-    <div id="contacts-page"></div>
-    <div id="pregnancy-page" class="hidden"></div>
-  </div>
+  <div class="page" id="page-c"></div>
+  <div class="page hidden" id="page-p"></div>
 
-  <!-- FAB -->
-  <button class="fab" id="fab" onclick="openAddModal()">＋</button>
+  <button class="fab" onclick="openAddModal()">＋</button>
 
-  <!-- Bottom nav -->
   <nav class="bottom-nav">
-    <button class="nav-tab active" id="tab-contacts" onclick="switchTab('contacts')">
-      <span class="nav-icon">👨‍👩‍👧‍👦</span>
-      <span class="nav-label">Friends & Family</span>
+    <button class="nav-tab active" id="tab-c" onclick="switchTab('c')">
+      <span class="n-icon">👨‍👩‍👧‍👦</span>
+      <span class="n-label">Friends &amp; Family</span>
     </button>
-    <button class="nav-tab" id="tab-pregnancy" onclick="switchTab('pregnancy')">
-      <span class="nav-icon">🤰</span>
-      <span class="nav-label">Pregnancy</span>
+    <button class="nav-tab" id="tab-p" onclick="switchTab('p')">
+      <span class="n-icon">🤰</span>
+      <span class="n-label">Pregnancy</span>
     </button>
   </nav>
 </div>
 
-<!-- ════════════════════════ CONTACT MODAL ════════════════════════ -->
-<div class="modal-overlay" id="contact-modal">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="contact-modal-title">Add Contact</div>
-
-    <div class="field">
+<!-- ══════════ CONTACT MODAL ══════════ -->
+<div class="overlay" id="m-contact">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-title" id="m-c-title">Add Contact</div>
+    <div class="fld">
       <label>Name *</label>
       <input type="text" id="c-name" placeholder="Friend's full name">
-      <div class="error-msg hidden" id="c-name-err">Name is required</div>
+      <div class="err-msg" id="c-name-err">Name is required</div>
     </div>
-    <div class="field">
-      <label>Birthday</label>
-      <input type="date" id="c-birthday">
+    <div class="fld">
+      <label>Birthday <span style="font-weight:300;color:var(--muted)">(optional)</span></label>
+      <input type="date" id="c-bday">
     </div>
-    <div class="field">
-      <label>Notes</label>
-      <textarea id="c-notes" placeholder="Hospital, phone number, special wishes…"></textarea>
+    <div class="fld">
+      <label>Notes <span style="font-weight:300;color:var(--muted)">(optional)</span></label>
+      <textarea id="c-notes" placeholder="Phone, address, anything useful…"></textarea>
     </div>
-
     <hr class="divider">
-
-    <div class="children-section">
-      <div class="children-header">
-        <span>Children</span>
-        <button class="btn-add-child" onclick="addChildEntry()">＋ Add child</button>
-      </div>
-      <div id="children-entries"></div>
+    <div class="kids-hdr">
+      <span>Children</span>
+      <button class="btn-add-kid" onclick="addKidEntry()">＋ Add child</button>
     </div>
-
-    <div class="modal-footer">
-      <button class="btn-cancel" onclick="closeModal('contact-modal')">Cancel</button>
+    <div id="kid-entries"></div>
+    <div class="sh-footer">
+      <button class="btn-cancel" onclick="closeOverlay('m-contact')">Cancel</button>
       <button class="btn-save" onclick="saveContact()">Save</button>
     </div>
   </div>
 </div>
 
-<!-- ════════════════════════ PREGNANCY MODAL ════════════════════════ -->
-<div class="modal-overlay" id="pregnancy-modal">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="preg-modal-title">Add Pregnancy</div>
-
-    <div class="field">
+<!-- ══════════ PREGNANCY MODAL ══════════ -->
+<div class="overlay" id="m-preg">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-title" id="m-p-title">Add Pregnancy</div>
+    <div class="fld">
       <label>Friend's name *</label>
       <input type="text" id="p-name" placeholder="e.g. Sophie">
-      <div class="error-msg hidden" id="p-name-err">Name is required</div>
+      <div class="err-msg" id="p-name-err">Name is required</div>
     </div>
-
-    <div class="field">
-      <label>How do you want to enter the date?</label>
-      <div class="seg-control">
-        <button class="seg-btn active" onclick="setPregMode('due')" id="seg-due">Due date</button>
-        <button class="seg-btn" onclick="setPregMode('weeks_to_go')" id="seg-wtg">Weeks to go</button>
-        <button class="seg-btn" onclick="setPregMode('weeks_pregnant')" id="seg-wp">Weeks pregnant</button>
+    <div class="fld">
+      <label>How to enter the date?</label>
+      <div class="seg" id="p-seg">
+        <button class="seg-btn on" onclick="setPMode('due')">Due date</button>
+        <button class="seg-btn" onclick="setPMode('wtg')">Weeks to go</button>
+        <button class="seg-btn" onclick="setPMode('wp')">Weeks pregnant</button>
       </div>
     </div>
-
-    <div class="field" id="p-due-field">
+    <div class="fld" id="f-due">
       <label>Due date *</label>
       <input type="date" id="p-due">
     </div>
-    <div class="field hidden" id="p-wtg-field">
+    <div class="fld hidden" id="f-wtg">
       <label>Weeks until due date *</label>
       <input type="number" id="p-wtg" min="0" max="45" placeholder="e.g. 12">
-      <div class="hint" id="p-wtg-hint"></div>
+      <div class="hint" id="h-wtg"></div>
     </div>
-    <div class="field hidden" id="p-wp-field">
+    <div class="fld hidden" id="f-wp">
       <label>Weeks currently pregnant *</label>
       <input type="number" id="p-wp" min="0" max="45" placeholder="e.g. 20">
-      <div class="hint" id="p-wp-hint"></div>
+      <div class="hint" id="h-wp"></div>
     </div>
-    <div class="error-msg hidden" id="p-date-err">Please enter a valid date</div>
-
-    <div class="field">
+    <div class="err-msg" id="p-date-err">Please enter a valid value</div>
+    <div class="fld">
       <label>Baby gender</label>
-      <div class="gender-chips">
-        <button class="chip selected" onclick="selectGender('Unknown')" id="g-unknown">💚 Unknown</button>
-        <button class="chip" onclick="selectGender('Boy')" id="g-boy">💙 Boy</button>
-        <button class="chip" onclick="selectGender('Girl')" id="g-girl">💗 Girl</button>
+      <div class="chips">
+        <button class="chip on" onclick="setGender('Unknown')" id="g-unknown">💚 Unknown</button>
+        <button class="chip" onclick="setGender('Boy')" id="g-boy">💙 Boy</button>
+        <button class="chip" onclick="setGender('Girl')" id="g-girl">💗 Girl</button>
       </div>
     </div>
-
-    <div class="field">
-      <label>Notes</label>
-      <textarea id="p-notes" placeholder="Hospital, midwife, special wishes…"></textarea>
+    <div class="fld">
+      <label>Notes <span style="font-weight:300;color:var(--muted)">(optional)</span></label>
+      <textarea id="p-notes" placeholder="Hospital, midwife, wishes…"></textarea>
     </div>
-
-    <div class="modal-footer">
-      <button class="btn-cancel" onclick="closeModal('pregnancy-modal')">Cancel</button>
-      <button class="btn-save" onclick="savePregnancy()">Save</button>
+    <div class="sh-footer">
+      <button class="btn-cancel" onclick="closeOverlay('m-preg')">Cancel</button>
+      <button class="btn-save" onclick="savePreg()">Save</button>
     </div>
   </div>
 </div>
 
-<!-- ════════════════════════ SETTINGS MODAL ════════════════════════ -->
-<div class="modal-overlay" id="settings-modal">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title">⚙️ Settings</div>
-
-    <div class="section-label">Account</div>
+<!-- ══════════ SETTINGS MODAL ══════════ -->
+<div class="overlay" id="m-settings">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-title">⚙️ Settings</div>
+    <div class="sec-lbl">Security</div>
     <div class="settings-row">
-      <span class="settings-label">Logged in as</span>
-      <span class="settings-val" id="settings-username"></span>
+      <span class="settings-lbl">Current PIN</span>
+      <div class="pin-preview-dots" id="pin-preview"></div>
     </div>
-
     <hr class="divider">
-    <div class="section-label">Change Password</div>
-    <div class="field">
-      <label>Current password</label>
-      <input type="password" id="s-current-pass" placeholder="Current password">
+    <div class="sec-lbl">Change PIN</div>
+    <div class="fld">
+      <label>Enter a new 4-digit PIN</label>
+      <div class="np-dots">
+        <div class="np-dot" id="np0"></div>
+        <div class="np-dot" id="np1"></div>
+        <div class="np-dot" id="np2"></div>
+        <div class="np-dot" id="np3"></div>
+      </div>
+      <div class="new-pin-pad">
+        <button class="np-btn" onclick="npPress('1')">1</button>
+        <button class="np-btn" onclick="npPress('2')">2</button>
+        <button class="np-btn" onclick="npPress('3')">3</button>
+        <button class="np-btn" onclick="npPress('4')">4</button>
+        <button class="np-btn" onclick="npPress('5')">5</button>
+        <button class="np-btn" onclick="npPress('6')">6</button>
+        <button class="np-btn" onclick="npPress('7')">7</button>
+        <button class="np-btn" onclick="npPress('8')">8</button>
+        <button class="np-btn" onclick="npPress('9')">9</button>
+        <button class="np-btn empty"></button>
+        <button class="np-btn" onclick="npPress('0')">0</button>
+        <button class="np-btn" onclick="npDel()">⌫</button>
+      </div>
+      <div class="np-status" id="np-status"></div>
     </div>
-    <div class="field">
-      <label>New password</label>
-      <input type="password" id="s-new-pass" placeholder="New password (min 6 chars)">
-    </div>
-    <div class="field">
-      <label>Confirm new password</label>
-      <input type="password" id="s-confirm-pass" placeholder="Confirm new password">
-    </div>
-    <div class="error-msg hidden" id="s-pass-err"></div>
-    <button class="btn-save" style="width:100%;margin-top:4px" onclick="changePassword()">Update Password</button>
-
     <hr class="divider">
-    <div class="section-label">Add User</div>
-    <div class="field">
-      <label>New username</label>
-      <input type="text" id="s-new-user" placeholder="New username">
-    </div>
-    <div class="field">
-      <label>Password for new user</label>
-      <input type="password" id="s-new-user-pass" placeholder="Password">
-    </div>
-    <div class="error-msg hidden" id="s-user-err"></div>
-    <button class="btn-save" style="width:100%;margin-top:4px" onclick="addUser()">Add User</button>
-
-    <hr class="divider">
-    <button class="btn-danger" onclick="doLogout()">🚪 Sign Out</button>
-
-    <div class="modal-footer" style="margin-top:16px">
-      <button class="btn-cancel" style="flex:1" onclick="closeModal('settings-modal')">Close</button>
+    <button class="btn-danger" onclick="doLock()">🔒 Lock App</button>
+    <div class="sh-footer" style="margin-top:12px">
+      <button class="btn-cancel" style="flex:1" onclick="closeOverlay('m-settings')">Close</button>
     </div>
   </div>
 </div>
 
-<!-- ════════════════════════ CONFIRM DIALOG ════════════════════════ -->
-<div class="confirm-overlay" id="confirm-overlay">
+<!-- ══════════ CONFIRM ══════════ -->
+<div class="confirm-overlay" id="m-confirm">
   <div class="confirm-box">
-    <h3 id="confirm-title">Are you sure?</h3>
-    <p id="confirm-msg"></p>
+    <h3 id="cnf-title">Are you sure?</h3>
+    <p id="cnf-msg"></p>
     <div class="confirm-btns">
-      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
-      <button class="confirm-ok" id="confirm-ok-btn">Delete</button>
+      <button class="cnf-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="cnf-ok" id="cnf-ok">Remove</button>
     </div>
   </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════════════════════════════
-//  AUTH
-// ══════════════════════════════════════════════════════════════════
-
-// Credentials are stored hashed in localStorage.
-// Default: admin / tracker2024
-// IMPORTANT: change the password after first login via Settings.
-
-const AUTH_KEY = 'bt_users';
-const SESSION_KEY = 'bt_session';
+'use strict';
+// ─── CONSTANTS ───────────────────────────────────────────
+const PIN_KEY  = 'bt_pin';
 const DATA_KEY = 'bt_data';
+const SESS_KEY = 'bt_sess';
 
-function hashSimple(str) {
-  // Simple but sufficient for a single-device local app.
-  // For a server-hosted version, use bcrypt server-side.
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = (Math.imul(31, hash) + str.charCodeAt(i)) | 0;
+// ─── PIN LOGIC ───────────────────────────────────────────
+let pinBuf = '', pinPhase = 'enter', pinFirst = '';
+
+function getPin() { return localStorage.getItem(PIN_KEY) || null; }
+
+function pinPress(d) {
+  if (pinBuf.length >= 4) return;
+  pinBuf += d;
+  refreshPinDots();
+  if (pinBuf.length === 4) setTimeout(handlePin, 120);
+}
+
+function pinDel() {
+  if (!pinBuf.length) return;
+  pinBuf = pinBuf.slice(0, -1);
+  refreshPinDots();
+}
+
+function refreshPinDots() {
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('pd' + i);
+    d.classList.toggle('filled', i < pinBuf.length);
+    d.classList.remove('error');
   }
-  return hash.toString(16);
+  document.getElementById('pin-err').textContent = '';
 }
 
-function getUsers() {
-  const raw = localStorage.getItem(AUTH_KEY);
-  if (raw) return JSON.parse(raw);
-  // Seed default user
-  const defaults = { admin: hashSimple('tracker2024') };
-  localStorage.setItem(AUTH_KEY, JSON.stringify(defaults));
-  return defaults;
-}
-
-function saveUsers(users) {
-  localStorage.setItem(AUTH_KEY, JSON.stringify(users));
-}
-
-function isLoggedIn() {
-  return !!sessionStorage.getItem(SESSION_KEY);
-}
-
-function currentUser() {
-  return sessionStorage.getItem(SESSION_KEY);
-}
-
-function doLogin() {
-  const user = document.getElementById('login-user').value.trim();
-  const pass = document.getElementById('login-pass').value;
-  const users = getUsers();
-  if (users[user] && users[user] === hashSimple(pass)) {
-    sessionStorage.setItem(SESSION_KEY, user);
-    document.getElementById('login-error').textContent = '';
-    showApp();
+function handlePin() {
+  if (pinPhase === 'setup') {
+    pinFirst = pinBuf; pinBuf = ''; refreshPinDots();
+    document.getElementById('pin-sub').textContent = 'Confirm your PIN';
+    document.getElementById('pin-hint').textContent = '';
+    pinPhase = 'setup2';
+  } else if (pinPhase === 'setup2') {
+    if (pinBuf === pinFirst) {
+      localStorage.setItem(PIN_KEY, pinBuf);
+      pinBuf = ''; pinPhase = 'enter';
+      unlockApp();
+    } else {
+      pinErr("PINs don\u2019t match \u2014 try again");
+      pinBuf = ''; pinFirst = ''; pinPhase = 'setup';
+      document.getElementById('pin-sub').textContent = 'Set a new PIN';
+      document.getElementById('pin-hint').textContent = 'Choose a 4-digit PIN to protect your data.';
+    }
   } else {
-    document.getElementById('login-error').textContent = 'Incorrect username or password.';
-    document.getElementById('login-pass').value = '';
+    if (pinBuf === getPin()) {
+      sessionStorage.setItem(SESS_KEY, '1');
+      unlockApp();
+    } else {
+      pinErr('Incorrect PIN \u2014 try again');
+      pinBuf = '';
+    }
   }
 }
 
-function doLogout() {
-  sessionStorage.removeItem(SESSION_KEY);
-  closeModal('settings-modal');
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('login-user').value = '';
-  document.getElementById('login-pass').value = '';
-}
-
-function changePassword() {
-  const cur = document.getElementById('s-current-pass').value;
-  const nw  = document.getElementById('s-new-pass').value;
-  const con = document.getElementById('s-confirm-pass').value;
-  const err = document.getElementById('s-pass-err');
-  const users = getUsers();
-  const user = currentUser();
-
-  if (users[user] !== hashSimple(cur)) {
-    err.textContent = 'Current password is incorrect.'; err.classList.remove('hidden'); return;
+function pinErr(msg) {
+  document.getElementById('pin-err').textContent = msg;
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('pd' + i);
+    d.classList.remove('filled');
+    d.classList.add('error');
   }
-  if (nw.length < 6) {
-    err.textContent = 'New password must be at least 6 characters.'; err.classList.remove('hidden'); return;
-  }
-  if (nw !== con) {
-    err.textContent = 'Passwords do not match.'; err.classList.remove('hidden'); return;
-  }
-  users[user] = hashSimple(nw);
-  saveUsers(users);
-  err.classList.add('hidden');
-  document.getElementById('s-current-pass').value = '';
-  document.getElementById('s-new-pass').value = '';
-  document.getElementById('s-confirm-pass').value = '';
-  alert('✅ Password updated successfully.');
+  setTimeout(() => {
+    for (let i = 0; i < 4; i++) document.getElementById('pd' + i).classList.remove('error');
+  }, 900);
 }
 
-function addUser() {
-  const newUser = document.getElementById('s-new-user').value.trim();
-  const newPass = document.getElementById('s-new-user-pass').value;
-  const err = document.getElementById('s-user-err');
-  if (!newUser) { err.textContent = 'Username is required.'; err.classList.remove('hidden'); return; }
-  if (newPass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.classList.remove('hidden'); return; }
-  const users = getUsers();
-  if (users[newUser]) { err.textContent = 'Username already exists.'; err.classList.remove('hidden'); return; }
-  users[newUser] = hashSimple(newPass);
-  saveUsers(users);
-  err.classList.add('hidden');
-  document.getElementById('s-new-user').value = '';
-  document.getElementById('s-new-user-pass').value = '';
-  alert(`✅ User "${newUser}" added.`);
-}
-
-// ══════════════════════════════════════════════════════════════════
-//  DATA
-// ══════════════════════════════════════════════════════════════════
-
-function getData() {
-  const raw = localStorage.getItem(DATA_KEY);
-  if (raw) return JSON.parse(raw);
-  return { contacts: [], pregnancies: [] };
-}
-
-function saveData(data) {
-  localStorage.setItem(DATA_KEY, JSON.stringify(data));
-}
-
-// ══════════════════════════════════════════════════════════════════
-//  APP INIT / TABS
-// ══════════════════════════════════════════════════════════════════
-
-let currentTab = 'contacts';
-
-function showApp() {
-  document.getElementById('login-screen').style.display = 'none';
-  const app = document.getElementById('app');
-  app.style.display = 'flex';
-  app.style.flexDirection = 'column';
+function unlockApp() {
+  document.getElementById('pin-screen').style.display = 'none';
+  const a = document.getElementById('app');
+  a.style.display = 'flex'; a.style.flexDirection = 'column';
   renderAll();
 }
 
-function switchTab(tab) {
-  currentTab = tab;
-  document.getElementById('tab-contacts').classList.toggle('active', tab === 'contacts');
-  document.getElementById('tab-pregnancy').classList.toggle('active', tab === 'pregnancy');
-  document.getElementById('contacts-page').classList.toggle('hidden', tab !== 'contacts');
-  document.getElementById('pregnancy-page').classList.toggle('hidden', tab !== 'pregnancy');
-  document.getElementById('search-wrap').classList.toggle('hidden', tab !== 'contacts');
-
-  if (tab === 'contacts') {
-    document.getElementById('topbar-title').textContent = '👨‍👩‍👧‍👦 Friends & Family';
-    renderContacts();
-  } else {
-    document.getElementById('topbar-title').textContent = '🤰 Pregnancy Tracker';
-    renderPregnancies();
-  }
+function doLock() {
+  sessionStorage.removeItem(SESS_KEY);
+  closeOverlay('m-settings');
+  document.getElementById('app').style.display = 'none';
+  pinBuf = ''; pinPhase = 'enter'; refreshPinDots();
+  document.getElementById('pin-sub').textContent = 'Enter your PIN';
+  document.getElementById('pin-screen').style.display = 'flex';
 }
 
-function renderAll() {
-  updateTopbarSub();
-  renderContacts();
-  renderPregnancies();
+// Change PIN inside settings
+let npBuf = '';
+function npPress(d) {
+  if (npBuf.length >= 4) return;
+  npBuf += d; refreshNpDots();
+  if (npBuf.length === 4) setTimeout(() => {
+    localStorage.setItem(PIN_KEY, npBuf);
+    const st = document.getElementById('np-status');
+    st.textContent = '\u2705 PIN updated!';
+    st.style.color = 'var(--success)'; st.style.display = 'block';
+    updatePinPreview();
+    setTimeout(() => { npBuf = ''; refreshNpDots(); st.style.display = 'none'; }, 1500);
+  }, 120);
+}
+function npDel() { if (!npBuf.length) return; npBuf = npBuf.slice(0,-1); refreshNpDots(); }
+function refreshNpDots() {
+  for (let i=0;i<4;i++) document.getElementById('np'+i).classList.toggle('filled', i<npBuf.length);
+}
+function updatePinPreview() {
+  const pin = getPin();
+  document.getElementById('pin-preview').innerHTML =
+    (pin||'????').split('').map(()=>`<div class="ppd"></div>`).join('');
 }
 
-function updateTopbarSub() {
+// ─── DATA ────────────────────────────────────────────────
+function getData() {
+  try { return JSON.parse(localStorage.getItem(DATA_KEY)) || {contacts:[],pregnancies:[]}; }
+  catch(e) { return {contacts:[],pregnancies:[]}; }
+}
+function saveData(d) { localStorage.setItem(DATA_KEY, JSON.stringify(d)); }
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+// ─── APP / TABS ──────────────────────────────────────────
+let curTab = 'c';
+function renderAll() { renderContacts(); renderPregnancies(); updateSub(); }
+
+function switchTab(t) {
+  curTab = t;
+  ['c','p'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+    document.getElementById('page-'+x).classList.toggle('hidden', x!==t);
+  });
+  document.getElementById('search-wrap').classList.toggle('hidden', t!=='c');
+  document.getElementById('tb-title').innerHTML =
+    t==='c' ? '👨\u200D👩\u200D👧\u200D👦 Friends &amp; Family' : '🤰 Pregnancy Tracker';
+  updateSub();
+}
+
+function updateSub() {
   const d = getData();
-  if (currentTab === 'contacts') {
-    document.getElementById('topbar-sub').textContent =
-      `${d.contacts.length} contact${d.contacts.length !== 1 ? 's' : ''}`;
-  } else {
-    document.getElementById('topbar-sub').textContent =
-      `${d.pregnancies.length} tracked`;
-  }
+  document.getElementById('tb-sub').textContent = curTab==='c'
+    ? d.contacts.length+' contact'+(d.contacts.length!==1?'s':'')
+    : d.pregnancies.length+' tracked';
 }
 
 function openSettings() {
-  document.getElementById('settings-username').textContent = currentUser();
-  document.getElementById('s-pass-err').classList.add('hidden');
-  document.getElementById('s-user-err').classList.add('hidden');
-  openModal('settings-modal');
+  updatePinPreview(); npBuf=''; refreshNpDots();
+  document.getElementById('np-status').style.display='none';
+  openOverlay('m-settings');
 }
 
-// ══════════════════════════════════════════════════════════════════
-//  CONTACTS
-// ══════════════════════════════════════════════════════════════════
-
-let editingContactId = null;
+// ─── CONTACTS ────────────────────────────────────────────
+let editCId=null, kidCnt=0;
 
 function renderContacts() {
-  const data = getData();
-  const query = (document.getElementById('search-input')?.value || '').toLowerCase();
-  const contacts = data.contacts.filter(c =>
-    !query ||
-    c.name.toLowerCase().includes(query) ||
-    (c.children || []).some(k => k.name.toLowerCase().includes(query))
-  ).sort((a,b) => a.name.localeCompare(b.name));
-
-  const container = document.getElementById('contacts-page');
-
-  // Upcoming birthdays
-  const upcomingBirthdays = getUpcomingBirthdays(data.contacts);
-
-  let html = '';
-
-  if (upcomingBirthdays.length > 0 && !query) {
-    html += `<div class="birthday-banner">
-      <h3>🎂 Upcoming Birthdays (next 30 days)</h3>`;
-    upcomingBirthdays.slice(0, 4).forEach(b => {
-      html += `<div class="birthday-row">
-        <span class="bname">${esc(b.name)}</span>
-        <span class="bdate">${b.dateLabel} · ${b.countdown}</span>
-      </div>`;
+  const d = getData();
+  const q = (document.getElementById('search')?.value||'').toLowerCase();
+  const list = [...d.contacts]
+    .filter(c=>!q||c.name.toLowerCase().includes(q)||(c.children||[]).some(k=>k.name.toLowerCase().includes(q)))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  const upcoming = getUpcoming(d.contacts);
+  let html='';
+  if (upcoming.length && !q) {
+    html+=`<div class="bday-banner"><div class="bday-banner-title">🎂 Upcoming Birthdays \u2014 next 30 days</div>`;
+    upcoming.slice(0,4).forEach(b=>{
+      html+=`<div class="bday-row"><span class="bday-name">${xe(b.name)}</span><span class="bday-when">${b.dl} \u00B7 ${b.w}</span></div>`;
     });
-    if (upcomingBirthdays.length > 4)
-      html += `<div style="font-size:12px;color:var(--amber-acc);margin-top:6px">+ ${upcomingBirthdays.length - 4} more</div>`;
-    html += `</div>`;
+    if(upcoming.length>4) html+=`<div style="font-size:12px;color:var(--amber-a);margin-top:5px">+ ${upcoming.length-4} more</div>`;
+    html+=`</div>`;
   }
-
-  if (contacts.length === 0) {
-    html += `<div class="empty-state">
-      <div class="es-icon">${query ? '🔍' : '👨‍👩‍👧‍👦'}</div>
-      <h3>${query ? 'No results found' : 'No contacts yet'}</h3>
-      <p>${query ? 'Try a different search' : 'Tap + to add your first contact'}</p>
-    </div>`;
+  if (!list.length) {
+    html+=`<div class="empty"><div class="e-ico">${q?'🔍':'👨\u200D👩\u200D👧\u200D👦'}</div>
+      <h3>${q?'No results':'No contacts yet'}</h3>
+      <p>${q?'Try a different search':'Tap + to add your first contact'}</p></div>`;
   } else {
-    html += `<div class="card-list">`;
-    contacts.forEach(c => { html += buildContactCard(c); });
-    html += `</div>`;
+    html+=`<div class="card-list">`+list.map(buildCC).join('')+`</div>`;
   }
-
-  container.innerHTML = html;
-  updateTopbarSub();
+  document.getElementById('page-c').innerHTML = html;
+  updateSub();
 }
 
-function buildContactCard(c) {
-  const avatarColors = ['#1565C0','#2E7D32','#6A1B9A','#AD1457','#00695C','#E65100'];
-  const color = avatarColors[Math.abs(hashStr(c.id)) % avatarColors.length];
-  const initial = c.name.charAt(0).toUpperCase();
-  const hasBody = (c.children && c.children.length > 0) || c.notes;
-
-  let bdayLine = '';
-  if (c.birthday) {
-    const age = ageStr(c.birthday);
-    bdayLine = `<div class="card-bday">🎂 ${fmtDate(c.birthday)}${age ? '  ·  ' + age : ''}</div>`;
-  }
-  let kidsLine = '';
-  if (c.children && c.children.length > 0) {
-    kidsLine = `<div class="card-kids-count" style="color:${color}">${c.children.length} kid${c.children.length!==1?'s':''}</div>`;
-  }
-
-  let bodyHtml = '';
-  if (hasBody) {
-    if (c.children && c.children.length > 0) {
-      bodyHtml += `<div class="section-label">Children</div>`;
-      c.children.slice().sort((a,b) => (a.birthday||'').localeCompare(b.birthday||'')).forEach(k => {
-        const kAge = k.birthday ? ageStr(k.birthday) : '';
-        const kDate = k.birthday ? fmtDate(k.birthday) : '';
-        bodyHtml += `<div class="child-row">
-          <div class="child-left">
-            <span class="ci">👶</span>
-            <span class="child-name">${esc(k.name)}</span>
-          </div>
-          <span class="child-age">${kDate ? kDate + (kAge ? '  ·  '+kAge : '') : 'Birthday unknown'}</span>
-        </div>`;
+const ACOLS=['#1565C0','#2E7D32','#6A1B9A','#AD1457','#00695C','#C84B00','#1B5E20','#880E4F'];
+function buildCC(c){
+  const col=ACOLS[Math.abs(hsh(c.id))%ACOLS.length];
+  const hasBdy=(c.children&&c.children.length)||c.notes;
+  let bd='',kl='';
+  if(c.birthday){const ag=ageStr(c.birthday);bd=`<div class="card-bday">🎂 ${fmtDate(c.birthday)}${ag?' \u00B7 '+ag:''}</div>`;}
+  if(c.children&&c.children.length) kl=`<div class="card-kids" style="color:${col}">${c.children.length} kid${c.children.length!==1?'s':''}</div>`;
+  let bHtml='';
+  if(hasBdy){
+    if(c.children&&c.children.length){
+      bHtml+=`<div class="sec-lbl">Children</div>`;
+      [...c.children].sort((a,b)=>(a.birthday||'').localeCompare(b.birthday||'')).forEach(k=>{
+        const ka=k.birthday?ageStr(k.birthday):'',kd=k.birthday?fmtDate(k.birthday):'';
+        bHtml+=`<div class="child-row"><div class="child-l"><span>👶</span><span class="child-n">${xe(k.name)}</span></div>
+          <span class="child-a">${kd?kd+(ka?' \u00B7 '+ka:''):'Birthday unknown'}</span></div>`;
       });
     }
-    if (c.notes) {
-      if (c.children && c.children.length > 0) bodyHtml += `<hr class="divider" style="margin:10px 0">`;
-      bodyHtml += `<div class="section-label">Notes</div>
-        <div class="notes-text">📝 ${esc(c.notes)}</div>`;
+    if(c.notes){
+      if(c.children&&c.children.length) bHtml+=`<hr class="divider" style="margin:9px 0">`;
+      bHtml+=`<div class="sec-lbl">Notes</div><div class="notes-p">📝 ${xe(c.notes)}</div>`;
     }
   }
-
-  const expandChevron = hasBody ? `<span class="expand-icon">⌄</span>` : '';
-  const bodyDiv = hasBody ? `<div class="card-body" id="cb-${c.id}">${bodyHtml}</div>` : '';
-  const clickable = hasBody ? `onclick="toggleCardBody('${c.id}')"` : '';
-
-  return `<div class="contact-card" id="card-${c.id}">
-    <div class="card-header" ${clickable}>
-      <div class="avatar" style="background:${color}">${initial}</div>
-      <div class="card-info">
-        <div class="card-name">${esc(c.name)}</div>
-        ${bdayLine}${kidsLine}
-      </div>
-      ${expandChevron}
-      <div class="card-actions">
-        <button class="card-btn" onclick="event.stopPropagation();editContact('${c.id}')" title="Edit">✏️</button>
-        <button class="card-btn delete" onclick="event.stopPropagation();confirmDelete('contact','${c.id}','${esc(c.name)}')" title="Delete">🗑️</button>
+  const cv=hasBdy?`<span class="chevron">\u2304</span>`:'';
+  const cl=hasBdy?`onclick="toggleCC('${c.id}')"`:''
+  return `<div class="contact-card" id="cc-${c.id}">
+    <div class="card-head" ${cl}>
+      <div class="avatar" style="background:${col}">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="card-meta"><div class="card-name">${xe(c.name)}</div>${bd}${kl}</div>
+      ${cv}
+      <div class="card-btns">
+        <button class="crd-btn" onclick="event.stopPropagation();editContact('${c.id}')">✏️</button>
+        <button class="crd-btn del" onclick="event.stopPropagation();confirmDel('contact','${c.id}','${xe(c.name)}')">🗑️</button>
       </div>
     </div>
-    ${bodyDiv}
+    ${hasBdy?`<div class="card-body" id="cbody-${c.id}">${bHtml}</div>`:''}
   </div>`;
 }
 
-function toggleCardBody(id) {
-  const card = document.getElementById(`card-${id}`);
-  const body = document.getElementById(`cb-${id}`);
-  if (!body) return;
-  const open = body.classList.toggle('open');
-  card.classList.toggle('expanded', open);
+function toggleCC(id){
+  const card=document.getElementById('cc-'+id),body=document.getElementById('cbody-'+id);
+  if(!body)return;
+  const o=body.classList.toggle('open');
+  card.classList.toggle('open',o);
 }
 
-function openAddModal() {
-  if (currentTab === 'contacts') {
-    editingContactId = null;
-    document.getElementById('contact-modal-title').textContent = 'Add Contact';
-    document.getElementById('c-name').value = '';
-    document.getElementById('c-birthday').value = '';
-    document.getElementById('c-notes').value = '';
-    document.getElementById('children-entries').innerHTML = '';
-    document.getElementById('c-name-err').classList.add('hidden');
-    openModal('contact-modal');
+function openAddModal(){
+  if(curTab==='c'){
+    editCId=null;
+    document.getElementById('m-c-title').textContent='Add Contact';
+    ['c-name','c-notes'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('c-bday').value='';
+    document.getElementById('kid-entries').innerHTML='';
+    document.getElementById('c-name-err').classList.remove('show');
+    openOverlay('m-contact');
   } else {
-    openAddPregnancyModal(null);
+    openPregModal(null);
   }
 }
 
-function editContact(id) {
-  const data = getData();
-  const c = data.contacts.find(x => x.id === id);
-  if (!c) return;
-  editingContactId = id;
-  document.getElementById('contact-modal-title').textContent = 'Edit Contact';
-  document.getElementById('c-name').value = c.name;
-  document.getElementById('c-birthday').value = c.birthday || '';
-  document.getElementById('c-notes').value = c.notes || '';
+function editContact(id){
+  const c=getData().contacts.find(x=>x.id===id); if(!c) return;
+  editCId=id;
+  document.getElementById('m-c-title').textContent='Edit Contact';
+  document.getElementById('c-name').value=c.name;
+  document.getElementById('c-bday').value=c.birthday||'';
+  document.getElementById('c-notes').value=c.notes||'';
+  document.getElementById('kid-entries').innerHTML='';
+  (c.children||[]).forEach(k=>addKidEntry(k.name,k.birthday||''));
+  document.getElementById('c-name-err').classList.remove('show');
+  openOverlay('m-contact');
+}
 
-  const entriesEl = document.getElementById('children-entries');
-  entriesEl.innerHTML = '';
-  (c.children || []).forEach((k, i) => {
-    addChildEntry(k.name, k.birthday);
+function addKidEntry(name='',bday=''){
+  kidCnt++;
+  const id=kidCnt;
+  const div=document.createElement('div');
+  div.className='kid-entry'; div.id='ke-'+id;
+  const num=document.querySelectorAll('.kid-entry').length+1;
+  div.innerHTML=`<div class="kid-entry-hdr"><span>Child ${num}</span>
+    <button class="btn-rm-kid" onclick="document.getElementById('ke-${id}').remove()">\u2715 Remove</button></div>
+    <div class="fld" style="margin-bottom:10px"><label>Name *</label>
+      <input type="text" id="kn-${id}" value="${xe(name)}" placeholder="Child's name"></div>
+    <div class="fld" style="margin-bottom:0"><label>Birthday <span style="font-weight:300;color:var(--muted)">(optional)</span></label>
+      <input type="date" id="kb-${id}" value="${bday}"></div>`;
+  document.getElementById('kid-entries').appendChild(div);
+}
+
+function saveContact(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name){document.getElementById('c-name-err').classList.add('show');return;}
+  document.getElementById('c-name-err').classList.remove('show');
+  const birthday=document.getElementById('c-bday').value;
+  const notes=document.getElementById('c-notes').value.trim();
+  const children=[];
+  document.querySelectorAll('.kid-entry').forEach(el=>{
+    const m=el.id.match(/ke-(\d+)/); if(!m) return;
+    const i=m[1],kn=document.getElementById('kn-'+i)?.value.trim();
+    if(kn) children.push({name:kn,birthday:document.getElementById('kb-'+i)?.value||''});
   });
-  document.getElementById('c-name-err').classList.add('hidden');
-  openModal('contact-modal');
-}
-
-let childCount = 0;
-function addChildEntry(name = '', birthday = '') {
-  childCount++;
-  const id = childCount;
-  const div = document.createElement('div');
-  div.className = 'child-entry';
-  div.id = `child-entry-${id}`;
-  div.innerHTML = `
-    <div class="child-entry-header">
-      <span>Child ${document.querySelectorAll('.child-entry').length + 1}</span>
-      <button class="btn-remove-child" onclick="removeChildEntry(${id})">✕ Remove</button>
-    </div>
-    <div class="field" style="margin-bottom:10px">
-      <label>Name *</label>
-      <input type="text" id="ck-name-${id}" value="${esc(name)}" placeholder="Child's name">
-    </div>
-    <div class="field" style="margin-bottom:0">
-      <label>Birthday</label>
-      <input type="date" id="ck-bday-${id}" value="${birthday}">
-    </div>`;
-  document.getElementById('children-entries').appendChild(div);
-}
-
-function removeChildEntry(id) {
-  document.getElementById(`child-entry-${id}`)?.remove();
-}
-
-function saveContact() {
-  const name = document.getElementById('c-name').value.trim();
-  if (!name) { document.getElementById('c-name-err').classList.remove('hidden'); return; }
-  document.getElementById('c-name-err').classList.add('hidden');
-
-  const birthday = document.getElementById('c-birthday').value;
-  const notes = document.getElementById('c-notes').value.trim();
-
-  const children = [];
-  document.querySelectorAll('.child-entry').forEach(entry => {
-    const idMatch = entry.id.match(/child-entry-(\d+)/);
-    if (!idMatch) return;
-    const cid = idMatch[1];
-    const cname = document.getElementById(`ck-name-${cid}`)?.value.trim();
-    const cbday = document.getElementById(`ck-bday-${cid}`)?.value || '';
-    if (cname) children.push({ name: cname, birthday: cbday });
-  });
-
-  const data = getData();
-  if (editingContactId) {
-    const idx = data.contacts.findIndex(c => c.id === editingContactId);
-    if (idx >= 0) data.contacts[idx] = { ...data.contacts[idx], name, birthday, notes, children };
+  const d=getData();
+  if(editCId){
+    const idx=d.contacts.findIndex(c=>c.id===editCId);
+    if(idx>=0) d.contacts[idx]={...d.contacts[idx],name,birthday,notes,children};
   } else {
-    data.contacts.push({ id: uid(), name, birthday, notes, children });
+    d.contacts.push({id:uid(),name,birthday,notes,children});
   }
-  saveData(data);
-  closeModal('contact-modal');
-  renderContacts();
+  saveData(d); closeOverlay('m-contact'); renderContacts();
 }
 
-// ══════════════════════════════════════════════════════════════════
-//  PREGNANCIES
-// ══════════════════════════════════════════════════════════════════
+// ─── PREGNANCIES ─────────────────────────────────────────
+let editPId=null,selG='Unknown',pMode='due';
 
-let editingPregId = null;
-let selectedGender = 'Unknown';
-let pregMode = 'due';
-
-function setPregMode(mode) {
-  pregMode = mode;
-  ['due','weeks_to_go','weeks_pregnant'].forEach(m => {
-    const segMap = { due: 'seg-due', weeks_to_go: 'seg-wtg', weeks_pregnant: 'seg-wp' };
-    const fieldMap = { due: 'p-due-field', weeks_to_go: 'p-wtg-field', weeks_pregnant: 'p-wp-field' };
-    document.getElementById(segMap[m]).classList.toggle('active', m === mode);
-    document.getElementById(fieldMap[m]).classList.toggle('hidden', m !== mode);
-  });
-  document.getElementById('p-date-err').classList.add('hidden');
+function setPMode(m){
+  pMode=m;
+  const btns=document.getElementById('p-seg').querySelectorAll('.seg-btn');
+  ['due','wtg','wp'].forEach((x,i)=>btns[i].classList.toggle('on',x===m));
+  document.getElementById('f-due').classList.toggle('hidden',m!=='due');
+  document.getElementById('f-wtg').classList.toggle('hidden',m!=='wtg');
+  document.getElementById('f-wp').classList.toggle('hidden',m!=='wp');
+  document.getElementById('p-date-err').classList.remove('show');
 }
 
-function selectGender(g) {
-  selectedGender = g;
-  ['Unknown','Boy','Girl'].forEach(opt => {
-    document.getElementById(`g-${opt.toLowerCase()}`).classList.toggle('selected', opt === g);
-  });
+function setGender(g){
+  selG=g;
+  ['Unknown','Boy','Girl'].forEach(o=>document.getElementById('g-'+o.toLowerCase()).classList.toggle('on',o===g));
 }
 
-function openAddPregnancyModal(preg) {
-  editingPregId = preg ? preg.id : null;
-  document.getElementById('preg-modal-title').textContent = preg ? 'Edit Pregnancy' : 'Add Pregnancy';
-  document.getElementById('p-name').value = preg?.name || '';
-  document.getElementById('p-due').value = preg?.dueDate || '';
-  document.getElementById('p-wtg').value = '';
-  document.getElementById('p-wp').value = '';
-  document.getElementById('p-notes').value = preg?.notes || '';
-  document.getElementById('p-name-err').classList.add('hidden');
-  document.getElementById('p-date-err').classList.add('hidden');
-  document.getElementById('p-wtg-hint').textContent = '';
-  document.getElementById('p-wp-hint').textContent = '';
-  selectedGender = preg?.gender || 'Unknown';
-  selectGender(selectedGender);
-  setPregMode('due');
-  openModal('pregnancy-modal');
+function openPregModal(p){
+  editPId=p?.id||null;
+  document.getElementById('m-p-title').textContent=p?'Edit Pregnancy':'Add Pregnancy';
+  document.getElementById('p-name').value=p?.name||'';
+  document.getElementById('p-due').value=p?.dueDate||'';
+  ['p-wtg','p-wp','p-notes'].forEach(id=>document.getElementById(id).value='');
+  ['h-wtg','h-wp'].forEach(id=>document.getElementById(id).textContent='');
+  ['p-name-err','p-date-err'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  setGender(p?.gender||'Unknown'); setPMode('due');
+  if(p){document.getElementById('p-due').value=p.dueDate;document.getElementById('p-notes').value=p.notes||'';}
+  openOverlay('m-preg');
 }
 
-// Live hints for weeks inputs
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('p-wtg').addEventListener('input', function() {
-    const w = parseInt(this.value);
-    if (!isNaN(w) && w >= 0 && w <= 45) {
-      const d = addDays(today(), w * 7);
-      document.getElementById('p-wtg-hint').textContent = '≈ Due: ' + fmtDate(d);
-    } else {
-      document.getElementById('p-wtg-hint').textContent = '';
-    }
-  });
-  document.getElementById('p-wp').addEventListener('input', function() {
-    const w = parseInt(this.value);
-    if (!isNaN(w) && w >= 0 && w <= 40) {
-      const d = addDays(today(), (40 - w) * 7);
-      document.getElementById('p-wp-hint').textContent = '≈ Due: ' + fmtDate(d);
-    } else {
-      document.getElementById('p-wp-hint').textContent = '';
-    }
-  });
+function calcDue(){
+  if(pMode==='due') return document.getElementById('p-due').value||null;
+  if(pMode==='wtg'){const w=parseInt(document.getElementById('p-wtg').value);return(isNaN(w)||w<0||w>45)?null:addD(todayISO(),w*7);}
+  const w=parseInt(document.getElementById('p-wp').value);return(isNaN(w)||w<0||w>45)?null:addD(todayISO(),(40-w)*7);
+}
 
-  // Allow login on Enter key
-  document.getElementById('login-pass').addEventListener('keydown', e => {
-    if (e.key === 'Enter') doLogin();
-  });
-  document.getElementById('login-user').addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('login-pass').focus();
-  });
-});
-
-function calcDueDateFromModal() {
-  if (pregMode === 'due') {
-    const v = document.getElementById('p-due').value;
-    return v || null;
-  } else if (pregMode === 'weeks_to_go') {
-    const w = parseInt(document.getElementById('p-wtg').value);
-    if (isNaN(w) || w < 0 || w > 45) return null;
-    return addDays(today(), w * 7);
+function savePreg(){
+  const name=document.getElementById('p-name').value.trim();
+  if(!name){document.getElementById('p-name-err').classList.add('show');return;}
+  document.getElementById('p-name-err').classList.remove('show');
+  const dueDate=calcDue();
+  if(!dueDate){document.getElementById('p-date-err').classList.add('show');return;}
+  document.getElementById('p-date-err').classList.remove('show');
+  const notes=document.getElementById('p-notes').value.trim();
+  const d=getData();
+  if(editPId){
+    const idx=d.pregnancies.findIndex(p=>p.id===editPId);
+    if(idx>=0) d.pregnancies[idx]={...d.pregnancies[idx],name,dueDate,gender:selG,notes};
   } else {
-    const w = parseInt(document.getElementById('p-wp').value);
-    if (isNaN(w) || w < 0 || w > 45) return null;
-    return addDays(today(), (40 - w) * 7);
+    d.pregnancies.push({id:uid(),name,dueDate,gender:selG,notes});
   }
+  saveData(d); closeOverlay('m-preg'); renderPregnancies();
 }
 
-function savePregnancy() {
-  const name = document.getElementById('p-name').value.trim();
-  if (!name) { document.getElementById('p-name-err').classList.remove('hidden'); return; }
-  document.getElementById('p-name-err').classList.add('hidden');
-
-  const dueDate = calcDueDateFromModal();
-  if (!dueDate) { document.getElementById('p-date-err').classList.remove('hidden'); return; }
-  document.getElementById('p-date-err').classList.add('hidden');
-
-  const notes = document.getElementById('p-notes').value.trim();
-  const data = getData();
-
-  if (editingPregId) {
-    const idx = data.pregnancies.findIndex(p => p.id === editingPregId);
-    if (idx >= 0) data.pregnancies[idx] = { ...data.pregnancies[idx], name, dueDate, gender: selectedGender, notes };
-  } else {
-    data.pregnancies.push({ id: uid(), name, dueDate, gender: selectedGender, notes });
-  }
-  saveData(data);
-  closeModal('pregnancy-modal');
-  renderPregnancies();
-}
-
-function renderPregnancies() {
-  const data = getData();
-  const container = document.getElementById('pregnancy-page');
-  updateTopbarSub();
-
-  if (data.pregnancies.length === 0) {
-    container.innerHTML = `<div class="empty-state">
-      <div class="es-icon">🤰</div>
-      <h3>No pregnancies tracked</h3>
-      <p>Tap + to add a pregnancy</p>
-    </div>`;
+function renderPregnancies(){
+  const d=getData(); updateSub();
+  if(!d.pregnancies.length){
+    document.getElementById('page-p').innerHTML=`<div class="empty"><div class="e-ico">🤰</div><h3>No pregnancies tracked</h3><p>Tap + to add one</p></div>`;
     return;
   }
-
-  const sorted = [...data.pregnancies].sort((a,b) => a.dueDate.localeCompare(b.dueDate));
-  container.innerHTML = sorted.map(p => buildPregCard(p)).join('');
+  document.getElementById('page-p').innerHTML=
+    [...d.pregnancies].sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(buildPC).join('');
 }
 
-function buildPregCard(p) {
-  const todayStr = today();
-  const daysLeft = daysBetween(todayStr, p.dueDate);
-  const isOverdue = daysLeft < 0;
-  const isDueToday = daysLeft === 0;
-
-  const conceptionDate = addDays(p.dueDate, -280);
-  const weeksPreg = Math.max(0, Math.min(45, Math.floor(daysBetween(conceptionDate, todayStr) / 7)));
-  const pct = Math.min(100, Math.round((weeksPreg / 40) * 100));
-
-  const trimLabel = weeksPreg <= 12 ? '1st Trimester' : weeksPreg <= 26 ? '2nd Trimester' : '3rd Trimester';
-
-  const genderEmoji = p.gender === 'Boy' ? '💙' : p.gender === 'Girl' ? '💗' : '💚';
-  const cardBg = p.gender === 'Boy' ? 'var(--blue-card)' : p.gender === 'Girl' ? 'var(--pink-card)' : 'var(--green-card)';
-  const accColor = p.gender === 'Boy' ? 'var(--blue-acc)' : p.gender === 'Girl' ? 'var(--pink-acc)' : 'var(--green-acc)';
-
-  let chipText, chipBg;
-  if (isOverdue) {
-    chipText = `⚠️ ${Math.abs(daysLeft)} days overdue`;
-    chipBg = '#FFCDD2';
-  } else if (isDueToday) {
-    chipText = `🎉 Due today!`;
-    chipBg = '#C8E6C9';
-  } else if (daysLeft <= 7) {
-    chipText = `🔥 ${daysLeft} day${daysLeft!==1?'s':''} to go!`;
-    chipBg = '#FFE0B2';
-  } else {
-    chipText = `⏳ ${daysLeft} days remaining`;
-    chipBg = '#E8EAF6';
-  }
-
-  const notesHtml = p.notes ? `<div class="preg-notes">📝 ${esc(p.notes)}</div>` : '';
-
-  return `<div class="preg-card" style="background:${cardBg}">
-    <div class="preg-card-header">
-      <div class="preg-top">
+function buildPC(p){
+  const t=todayISO(),left=daysBetween(t,p.dueDate),over=left<0,td=left===0;
+  const con=addD(p.dueDate,-280),wk=Math.max(0,Math.min(45,Math.floor(daysBetween(con,t)/7)));
+  const pct=Math.min(100,Math.round(wk/40*100));
+  const trim=wk<=12?'1st Trimester':wk<=26?'2nd Trimester':'3rd Trimester';
+  const gE=p.gender==='Boy'?'💙':p.gender==='Girl'?'💗':'💚';
+  const bg=p.gender==='Boy'?'var(--blue-c)':p.gender==='Girl'?'var(--pink-c)':'var(--green-c)';
+  const ac=p.gender==='Boy'?'var(--blue-a)':p.gender==='Girl'?'var(--pink-a)':'var(--green-a)';
+  let ct,cb;
+  if(over){ct=`\u26A0\uFE0F ${Math.abs(left)} days overdue`;cb='#FFCDD2';}
+  else if(td){ct='🎉 Due today!';cb='#C8E6C9';}
+  else if(left<=7){ct=`🔥 ${left} day${left!==1?'s':''} to go!`;cb='#FFE0B2';}
+  else{ct=`\u23F3 ${left} days remaining`;cb='#EDE7F6';}
+  const pd=encodeURIComponent(JSON.stringify(p));
+  return `<div class="preg-card" style="background:${bg}">
+    <div class="preg-body">
+      <div class="preg-row1">
         <div class="preg-info">
-          <div class="preg-name">${esc(p.name)} ${genderEmoji}</div>
+          <div class="preg-name">${xe(p.name)} ${gE}</div>
           <div class="preg-due">Due: ${fmtDate(p.dueDate)}</div>
-          <div class="preg-week" style="color:${accColor}">Week ${weeksPreg} of 40  ·  ${trimLabel}</div>
+          <div class="preg-week" style="color:${ac}">Week ${wk} of 40 \u00B7 ${trim}</div>
         </div>
-        <div class="preg-actions">
-          <button class="card-btn" onclick="openAddPregnancyModal(${JSON.stringify(p).replace(/"/g,'&quot;')})" title="Edit">✏️</button>
-          <button class="card-btn delete" onclick="confirmDelete('pregnancy','${p.id}','${esc(p.name)}')" title="Delete">🗑️</button>
+        <div class="preg-btns">
+          <button class="crd-btn" onclick='openPregModal(JSON.parse(decodeURIComponent("${pd}")))'>✏️</button>
+          <button class="crd-btn del" onclick="confirmDel('preg','${p.id}','${xe(p.name)}')">🗑️</button>
         </div>
       </div>
-      <div class="countdown-chip" style="background:${chipBg}">${chipText}  ·  ${trimLabel}</div>
-      <div class="progress-bar-wrap">
-        <div class="progress-bar-fill" style="width:${pct}%;background:${accColor}"></div>
-      </div>
-      ${notesHtml}
+      <div class="chip-row" style="background:${cb}">${ct} \u00B7 ${trim}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${ac}"></div></div>
+      ${p.notes?`<div class="preg-note">📝 ${xe(p.notes)}</div>`:''}
     </div>
   </div>`;
 }
 
-// ══════════════════════════════════════════════════════════════════
-//  DELETE / CONFIRM
-// ══════════════════════════════════════════════════════════════════
+// ─── DELETE ──────────────────────────────────────────────
+let delType=null,delId=null;
+function confirmDel(type,id,name){
+  delType=type;delId=id;
+  document.getElementById('cnf-title').textContent=`Remove ${name}?`;
+  document.getElementById('cnf-msg').textContent=type==='contact'
+    ?`This removes ${name} and all their children's records.`
+    :`This removes ${name}'s pregnancy record.`;
+  document.getElementById('cnf-ok').onclick=execDel;
+  document.getElementById('m-confirm').classList.add('open');
+}
+function execDel(){
+  const d=getData();
+  if(delType==='contact'){d.contacts=d.contacts.filter(c=>c.id!==delId);renderContacts();}
+  else{d.pregnancies=d.pregnancies.filter(p=>p.id!==delId);renderPregnancies();}
+  saveData(d);closeConfirm();
+}
+function closeConfirm(){document.getElementById('m-confirm').classList.remove('open');}
 
-let pendingDeleteType = null;
-let pendingDeleteId = null;
+// ─── OVERLAYS ────────────────────────────────────────────
+function openOverlay(id){document.getElementById(id).classList.add('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');})
+);
 
-function confirmDelete(type, id, name) {
-  pendingDeleteType = type;
-  pendingDeleteId = id;
-  document.getElementById('confirm-title').textContent = `Remove ${name}?`;
-  document.getElementById('confirm-msg').textContent =
-    type === 'contact'
-      ? `This will remove ${name} and all their children's records.`
-      : `This will remove ${name}'s pregnancy record.`;
-  document.getElementById('confirm-overlay').classList.add('open');
-  document.getElementById('confirm-ok-btn').onclick = executeDelete;
+// ─── HELPERS ─────────────────────────────────────────────
+function xe(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function hsh(s){let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(31,h)+s.charCodeAt(i))|0;return h;}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function addD(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function daysBetween(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);}
+function fmtDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-').map(Number);return`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${d}, ${y}`;}
+function ageStr(iso){if(!iso)return'';const now=new Date(),dob=new Date(iso+'T12:00:00');const mo=(now.getFullYear()-dob.getFullYear())*12+now.getMonth()-dob.getMonth()+(now.getDate()>=dob.getDate()?0:-1);if(mo<0)return'';if(mo<1)return'<1 mo';if(mo<12)return`${mo} mo`;const y=Math.floor(mo/12);return y===1?'1 yr':`${y} yrs`;}
+function getUpcoming(contacts){
+  const now=new Date(todayISO()+'T12:00:00'),out=[];
+  contacts.forEach(c=>{if(c.birthday)pushB(c.name,c.birthday,now,out);(c.children||[]).forEach(k=>{if(k.birthday)pushB(k.name,k.birthday,now,out);});});
+  return out.sort((a,b)=>a.days-b.days);
+}
+function pushB(name,iso,now,out){
+  const dob=new Date(iso+'T12:00:00');
+  let next=new Date(now.getFullYear(),dob.getMonth(),dob.getDate(),12);
+  if(next<now)next.setFullYear(next.getFullYear()+1);
+  const days=Math.round((next-now)/86400000);
+  if(days>30)return;
+  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  out.push({name,days,dl:`${M[next.getMonth()]} ${next.getDate()}`,w:days===0?'Today! 🎉':days===1?'Tomorrow':`In ${days} days`});
 }
 
-function executeDelete() {
-  const data = getData();
-  if (pendingDeleteType === 'contact') {
-    data.contacts = data.contacts.filter(c => c.id !== pendingDeleteId);
-    saveData(data);
-    closeConfirm();
-    renderContacts();
-  } else if (pendingDeleteType === 'pregnancy') {
-    data.pregnancies = data.pregnancies.filter(p => p.id !== pendingDeleteId);
-    saveData(data);
-    closeConfirm();
-    renderPregnancies();
-  }
-}
-
-function closeConfirm() {
-  document.getElementById('confirm-overlay').classList.remove('open');
-  pendingDeleteType = null;
-  pendingDeleteId = null;
-}
-
-// ══════════════════════════════════════════════════════════════════
-//  MODALS
-// ══════════════════════════════════════════════════════════════════
-
-function openModal(id) {
-  document.getElementById(id).classList.add('open');
-}
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-// Close modal on overlay click
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) overlay.classList.remove('open');
-  });
+// Live hints
+document.getElementById('p-wtg').addEventListener('input',function(){
+  const w=parseInt(this.value);
+  document.getElementById('h-wtg').textContent=(!isNaN(w)&&w>=0&&w<=45)?'\u2248 Due: '+fmtDate(addD(todayISO(),w*7)):'';
+});
+document.getElementById('p-wp').addEventListener('input',function(){
+  const w=parseInt(this.value);
+  document.getElementById('h-wp').textContent=(!isNaN(w)&&w>=0&&w<=40)?'\u2248 Due: '+fmtDate(addD(todayISO(),(40-w)*7)):'';
 });
 
-// ══════════════════════════════════════════════════════════════════
-//  HELPERS
-// ══════════════════════════════════════════════════════════════════
-
-function uid() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
-
-function esc(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-
-function hashStr(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-  return h;
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function addDays(isoDate, days) {
-  const d = new Date(isoDate + 'T00:00:00');
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-function daysBetween(from, to) {
-  const a = new Date(from + 'T00:00:00');
-  const b = new Date(to + 'T00:00:00');
-  return Math.round((b - a) / 86400000);
-}
-
-function fmtDate(isoDate) {
-  if (!isoDate) return '';
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[m-1]} ${d}, ${y}`;
-}
-
-function ageStr(isoDate) {
-  if (!isoDate) return '';
-  const today_ = new Date();
-  const dob = new Date(isoDate + 'T00:00:00');
-  const months = (today_.getFullYear() - dob.getFullYear()) * 12
-    + (today_.getMonth() - dob.getMonth())
-    + (today_.getDate() >= dob.getDate() ? 0 : -1);
-  if (months < 0) return '';
-  if (months < 1) return '< 1 mo';
-  if (months < 12) return `${months} mo`;
-  const years = Math.floor(months / 12);
-  return years === 1 ? '1 yr' : `${years} yrs`;
-}
-
-function getUpcomingBirthdays(contacts) {
-  const todayDate = new Date(today() + 'T00:00:00');
-  const results = [];
-  contacts.forEach(c => {
-    if (c.birthday) checkBirthday(c.name, c.birthday, todayDate, results);
-    (c.children || []).forEach(k => {
-      if (k.birthday) checkBirthday(k.name, k.birthday, todayDate, results);
-    });
-  });
-  return results.sort((a, b) => a.daysUntil - b.daysUntil);
-}
-
-function checkBirthday(name, isoDate, todayDate, results) {
-  const dob = new Date(isoDate + 'T00:00:00');
-  let next = new Date(todayDate.getFullYear(), dob.getMonth(), dob.getDate());
-  if (next < todayDate) next.setFullYear(next.getFullYear() + 1);
-  const diff = Math.round((next - todayDate) / 86400000);
-  if (diff <= 30) {
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const dateLabel = `${months[next.getMonth()]} ${next.getDate()}`;
-    const countdown = diff === 0 ? 'Today! 🎉' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
-    results.push({ name, daysUntil: diff, dateLabel, countdown });
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════
-//  BOOTSTRAP
-// ══════════════════════════════════════════════════════════════════
-
-window.addEventListener('load', () => {
-  // Show default password hint only if users haven't changed from default
-  const users = getUsers();
-  if (users['admin'] === hashSimple('tracker2024')) {
-    document.getElementById('login-hint').textContent =
-      'Default login — username: admin  ·  password: tracker2024';
-  }
-
-  if (isLoggedIn()) {
-    showApp();
+// ─── BOOT ─────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  if(!getPin()){
+    pinPhase='setup';
+    document.getElementById('pin-sub').textContent='Set a new PIN';
+    document.getElementById('pin-hint').textContent='Choose a 4-digit PIN to protect your data.';
+  } else if(sessionStorage.getItem(SESS_KEY)){
+    unlockApp();
   }
 });
 </script>
